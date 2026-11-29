@@ -29,6 +29,8 @@ Zero-build static site on Cloudflare Pages, with two Pages Functions for email c
 
 Title everywhere is **SystemsGabochie**, not “Gabochie Books”. Gabochie Books / Gabochie Corp remains the legal imprint in the footer.
 
+Cover source: `../covers/Systems Consciousness 101 Book Cover.png` (portrait, 1024×1536), optimized to `assets/cover.webp` by `tools/convert_cover.py`.
+
 ---
 
 ## 1. Secrets — required before go-live
