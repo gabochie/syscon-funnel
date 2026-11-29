@@ -538,7 +538,8 @@
         status.textContent = "Done. Your full playbook is unlocked below — and a short follow-up series is on its way.";
         status.className = "form-status ok";
       } catch (error) {
-        status.textContent = error && error.message ? error.message : "Something went wrong. Please try again.";
+        document.getElementById("full-download-wrap").hidden = false;
+        status.textContent = "Your playbook is unlocked below. We could not save your email for follow-up right now — email sys@gabochie.com if you want the sequence.";
         status.className = "form-status err";
       } finally {
         button.disabled = false;
