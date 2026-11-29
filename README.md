@@ -1,150 +1,130 @@
-# Systems Consciousness 101 — Presale Funnel
+# SystemsGabochie — Systems Consciousness 101 presale funnel
 
-Live target: **https://sys.gabochie.com**
+Live target: **https://sys.gabochie.com** (connected and serving)
 Launch: **2026-11-30 09:00 UTC**
-Source prompt: `../master-prompt.md`
+Source prompt: `../master-prompt.md` · follow-up requests: `../ref.txt`
 
-Zero-build static site on Cloudflare Pages, plus one Pages Function for buyer capture.
+Zero-build static site on Cloudflare Pages, with two Pages Functions for email capture.
 
 ---
 
-## Files
+## What is here
 
 | Path | Purpose |
 |---|---|
-| `index.html` | Sales page |
-| `thank-you.html` | Post-payment confirmation + email fallback form |
-| `refund.html` | 14-day-from-delivery refund policy |
-| `styles.css` | Gabochie-matched design tokens |
-| `app.js` | UTM decoration of Selar links + confirmation form |
-| `assets/cover.webp` | Optimized Selar cover image |
-| `functions/api/selar-webhook.ts` | Verified webhook → Brevo contact + event |
-| `wrangler.jsonc` | Pages Function config, vars, observability |
+| `index.html` | Sales page, lead magnet form, trust/guarantee section, currency toggle, read-aloud, sticky CTA |
+| `thank-you.html` | Post-payment confirmation + buyer email fallback |
+| `refund.html` | 14-days-from-delivery refund policy |
+| `free-audit.html` | **Lead magnet** — printable 5-Minute Systems Audit |
+| `styles.css` | Gabochie-matched design, PWA/mobile styles |
+| `app.js` | UTMs, USD/GHS toggle, countdown, read aloud, both forms, service worker |
+| `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` | Installable PWA |
+| `functions/api/selar-webhook.ts` | Verified Selar webhook → Brevo buyer contact + `presale_purchase` |
+| `functions/api/lead.ts` | Lead magnet signup → Brevo lead contact + `lead_magnet_request` |
+| `LEAD_MAGNET.md` | Magnet strategy, promise, fields, setup |
+| `BREVO_EMAIL_SEQUENCE.md` | Two complete email automations (lead + buyer) |
+| `PRELAUNCH_TASKS.md` | **Manual prelaunch checklist** — start here |
+| `wrangler.jsonc` | Pages config and non-secret vars |
 | `.dev.vars.example` | Secret names only |
+
+Title everywhere is **SystemsGabochie**, not “Gabochie Books”. Gabochie Books / Gabochie Corp remains the legal imprint in the footer.
 
 ---
 
 ## 1. Secrets — required before go-live
 
-Do **not** put these in the repo or in chat. Set them with Wrangler interactively:
+Do **not** put these in the repo or in chat.
 
 ```bash
 npx wrangler pages secret put BREVO_API_KEY --project-name syscon-funnel
 npx wrangler pages secret put SELAR_WEBHOOK_SECRET --project-name syscon-funnel
 ```
 
-- `BREVO_API_KEY` — Brevo API key with contacts + events permissions.
-- `SELAR_WEBHOOK_SECRET` — long random string shared with Selar webhook config.
+Non-secret vars in `wrangler.jsonc`:
 
-Optional vars already in `wrangler.jsonc`:
+- `PUBLIC_SITE_ORIGIN` — `https://sys.gabochie.com` (also used for form origin checks)
+- `BREVO_LIST_ID` — numeric buyer list ID
+- `BREVO_LEAD_LIST_ID` — numeric lead list ID
+- `BREVO_AUTOMATION_ID` — unused; automations trigger on events
 
-- `BREVO_LIST_ID` — numeric Brevo list ID. If left empty, contacts are still created/updated but not added to a list; configure the automation to trigger on the `presale_purchase` event instead.
-- `BREVO_AUTOMATION_ID` — currently unused; automation is triggered by the Brevo event.
-- `PUBLIC_SITE_ORIGIN` — `https://sys.gabochie.com`.
-
-Local development: copy `.dev.vars.example` to `.dev.vars`, fill values, and never commit it.
+Local dev: copy `.dev.vars.example` to `.dev.vars`, fill values, never commit it.
 
 ---
 
-## 2. Brevo setup
+## 2. Brevo email
 
-1. Sender name: `Gabochie Books`
-2. Sender email: `hello@gabochie.com` (domain already authenticated per brief)
-3. Reply-to: `sys@gabochie.com` — **this inbox must exist and be tested before go-live**
-4. Create automation `SC101 Presale Buyer` with these emails:
+Sender `Gabochie Books` / `hello@gabochie.com`. Reply-to `sys@gabochie.com` — **this inbox must exist and be tested before go-live**.
 
-| # | Send | Subject |
+No automation exists inside Brevo yet. Build the two automations from `BREVO_EMAIL_SEQUENCE.md`:
+
+| Automation | Trigger | Emails |
 |---|---|---|
-| 1 | Immediately | You’re in — your copy is locked at $47 |
-| 2 | +2 days | Why hard work inside a broken system just makes you tired |
-| 3 | +5 days | The four steps you’ll use on everything |
-| 4 | Dec 7, 2026 | You paid $47. The public price is now $67. |
-| 5 | Jan 15, 2027 | Your copy of Systems Consciousness 101 is here |
-| 6 (optional) | Jan 22, 2027 | One week left to decide |
+| SC101 — Free Audit Nurture | `lead_magnet_request` | 5 |
+| SC101 — Presale Buyer | `presale_purchase` | 6 |
 
-Trigger the automation on the custom event `presale_purchase`, or add contacts to the list referenced by `BREVO_LIST_ID`.
+Attributes written by the site:
 
-The webhook writes these contact attributes: `FIRSTNAME`, `PURCHASE_DATE`, `PRICE_PAID`, `DELIVERY_DATE`, `SOURCE`.
+- Buyer: `FIRSTNAME`, `PURCHASE_DATE`, `PRICE_PAID`, `DELIVERY_DATE`, `SOURCE`
+- Lead: `LEAD_MAGNET`, `LEAD_DATE`, `UTM_SOURCE`, `UTM_MEDIUM`, `UTM_CAMPAIGN`, `UTM_CONTENT`, `UTM_TERM`
 
 ---
 
-## 3. Selar setup
+## 3. Selar
 
-- Product URL: `https://selar.com/525zm7235j`
-- Price: **$47 USD** early-bird; public price $67 from Dec 8, 2026.
-- Checkout mode: hosted link. All site CTAs append UTMs.
+- Product: `https://selar.com/525zm7235j`
+- Price **$47 USD** early-bird, $67 from Dec 7, 2026 23:59 UTC
+- No order bump, no upsell
 - Webhook URL: `https://sys.gabochie.com/api/selar-webhook`
-- Send `x-selar-signature: sha256=<HMAC_SHA256_of_raw_body>` using `SELAR_WEBHOOK_SECRET`, or send `x-webhook-token: <secret>`.
+- Signature: `x-selar-signature: sha256=<HMAC_SHA256(raw_body)>` or `x-webhook-token: <secret>`, using `SELAR_WEBHOOK_SECRET`
 
-If Selar cannot post webhooks, the thank-you page fallback form posts the buyer's email to the same endpoint with `mode: manual-confirm`. The endpoint accepts that mode only from the site origin.
+If Selar cannot post webhooks, the thank-you-page fallback form posts `mode: manual-confirm` to the same endpoint, accepted only from the site origin.
 
 ---
 
-## 4. Deploy
+## 4. PWA and interaction notes
+
+- Installable: manifest + 192/512/maskable icons + service worker. Offline shell is cached.
+- **Read aloud** uses the browser's built-in speech synthesis — no third-party script, no data sent anywhere.
+- **Currency toggle** is display-only, open, and dependency-free. It tries the free public endpoint `https://open.er-api.com/v6/latest/USD` and falls back to a documented static rate of 15 GHS/USD if offline. Selar always charges $47 USD. The FAQ says so.
+- **Countdown** targets `2026-12-07T23:59:59Z`. When it expires it says “Early-bird pricing has ended” — change the Selar price and the site labels manually (see `PRELAUNCH_TASKS.md`, items C7/C8).
+- No GA4, no Meta pixel, no cookie banner. Cloudflare Web Analytics is enabled at the zone level.
+
+---
+
+## 5. Deploy
 
 ```bash
-# Create project once
-npx wrangler pages project create syscon-funnel --production-branch main
+# First time only
+npx wrangler pages project create syscon-funnel --production-branch main \
+  --compatibility-date 2026-11-29 --compatibility-flag nodejs_compat
 
-# Deploy
+# Deploy current folder
 npx wrangler pages deploy . --project-name syscon-funnel --branch main
 ```
 
-DNS (Cloudflare dashboard → `gabochie.com` → DNS):
-
-- Type `CNAME`
-- Name `sys`
-- Target `<syscon-funnel>.pages.dev`
-- Proxy: **Proxied (orange cloud)**
-
-Enable Cloudflare Web Analytics for the zone; it injects its beacon automatically.
+DNS is already in place: `sys` CNAME → `syscon-funnel.pages.dev`, proxied. SSL should be checked in the dashboard.
 
 ---
 
-## 5. Tests before go-live
+## 6. Tests
 
 ```bash
-# Unverified webhook → expect 401
-curl -i -X POST https://sys.gabochie.com/api/selar-webhook \
-  -H "content-type: application/json" \
-  -d '{"email":"test@example.com","amount":47,"currency":"USD"}'
+node --check app.js
+npx wrangler pages functions build functions --outdir .wrangler/functions-build
 
-# Verified webhook → expect 200 (use your real secret locally; never paste it in chat)
-# Buyer email should appear in Brevo.
-
-# GET webhook → expect 405
-curl -i https://sys.gabochie.com/api/selar-webhook
-
-# DNS + TLS
+curl.exe -i https://sys.gabochie.com/
+curl.exe -i https://sys.gabochie.com/free-audit
+curl.exe -i https://sys.gabochie.com/manifest.webmanifest
+curl.exe -i https://sys.gabochie.com/sw.js
+curl.exe -i https://sys.gabochie.com/api/selar-webhook   # expect 405
+curl.exe -i https://sys.gabochie.com/api/lead            # expect 405
 nslookup sys.gabochie.com
 ```
 
-Also verify:
-
-- Every CTA opens `https://selar.com/525zm7235j` with UTMs.
-- Selar page shows $47 USD.
-- `sys@gabochie.com` receives a test email.
-- `refund.html` loads.
-- Mobile layout and keyboard navigation work.
-- No secrets in repo: `git grep -E 'BREVO_API_KEY|SELAR_WEBHOOK_SECRET'`.
+Interactive checks: lead form → Brevo contact + event; Selar fallback form → buyer contact; GHS toggle; read aloud; Add to Home Screen; offline reload.
 
 ---
 
-## 6. Launch timeline
+## 7. Start here
 
-- **T-2h** — Deploy production build; verify DNS/TLS.
-- **T-1h** — Set secrets; configure Selar webhook; test Brevo contact creation; confirm support inbox.
-- **T0 (09:00 UTC)** — Announce; monitor Workers logs with `npx wrangler tail syscon-funnel`.
-- **T+1h** — Report clicks, contacts, errors.
-- **T+24h** — Send launch report.
-
-Rollback: remove the `sys` CNAME record, or redeploy the last known-good Pages deployment.
-
----
-
-## 7. Known blockers at hand-off
-
-1. `BREVO_API_KEY` and `SELAR_WEBHOOK_SECRET` are not present in this environment and must be set via Wrangler before the webhook can write contacts.
-2. `sys@gabochie.com` must be created and tested by the owner before go-live.
-3. Selar webhook availability/signature format needs confirmation in the Selar dashboard; the fallback form is active and safe if webhooks are unavailable.
-4. Brevo automation must be created in the Brevo dashboard; the site only creates/updates contacts and posts the `presale_purchase` event.
+Open **`PRELAUNCH_TASKS.md`**. Items A7, A8, B1, and C2 are the hard blockers for selling tomorrow.

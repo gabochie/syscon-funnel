@@ -3,7 +3,14 @@
 
   var SELAR_URL = "https://selar.com/525zm7235j";
   var CAMPAIGN = "systems-consciousness-101";
-  var STORAGE_KEY = "sc101-utm";
+  var UTM_KEY = "sc101-utm";
+  var CURRENCY_KEY = "sc101-currency";
+  var PRICE_DEADLINE = Date.parse("2026-12-07T23:59:59Z");
+  var FALLBACK_GHS_RATE = 15;
+  var ghsRate = FALLBACK_GHS_RATE;
+  var currency = "USD";
+
+  /* ---------- Attribution ---------- */
 
   function readUtm() {
     var params = new URLSearchParams(window.location.search);
@@ -17,22 +24,24 @@
       if (value) collected[key] = value;
     });
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(collected));
+      sessionStorage.setItem(UTM_KEY, JSON.stringify(collected));
     } catch (_) {
       /* storage unavailable — continue without persistence */
     }
     return collected;
   }
 
-  function decorateCtas() {
-    var stored = null;
+  function getUtm() {
     try {
-      stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+      var stored = JSON.parse(sessionStorage.getItem(UTM_KEY) || "null");
+      return stored || readUtm();
     } catch (_) {
-      stored = null;
+      return readUtm();
     }
-    var utm = stored || readUtm();
+  }
 
+  function decorateCtas() {
+    var utm = getUtm();
     document.querySelectorAll("a.selar-cta").forEach(function (link) {
       var url = new URL(SELAR_URL, window.location.origin);
       Object.keys(utm).forEach(function (key) {
@@ -44,6 +53,225 @@
     });
   }
 
+  /* ---------- Currency toggle (open, no paid library) ---------- */
+
+  function formatPrice(usd) {
+    if (currency === "GHS") {
+      var amount = Math.round(usd * ghsRate);
+      return "GH₵" + amount.toLocaleString("en-GH");
+    }
+    return "$" + usd;
+  }
+
+  function renderPrices() {
+    document.querySelectorAll(".js-price").forEach(function (el) {
+      var usd = Number(el.getAttribute("data-usd"));
+      if (Number.isFinite(usd)) el.textContent = formatPrice(usd);
+    });
+
+    var note = document.getElementById("currency-note");
+    if (note) {
+      note.textContent = currency === "GHS"
+        ? "Approx " + formatPrice(47) + " — Selar charges $47 USD"
+        : "Charged in USD by Selar";
+    }
+
+    var leadNote = document.getElementById("lead-currency-note");
+    if (leadNote) {
+      leadNote.textContent = currency === "GHS" ? "Shown in approximate GHS" : "Shown in USD";
+    }
+
+    document.querySelectorAll(".currency-btn").forEach(function (button) {
+      var active = button.getAttribute("data-currency") === currency;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function setCurrency(next) {
+    currency = next === "GHS" ? "GHS" : "USD";
+    try {
+      localStorage.setItem(CURRENCY_KEY, currency);
+    } catch (_) {
+      /* storage unavailable — continue */
+    }
+    renderPrices();
+  }
+
+  function loadCurrency() {
+    try {
+      var saved = localStorage.getItem(CURRENCY_KEY);
+      if (saved === "GHS" || saved === "USD") currency = saved;
+    } catch (_) {
+      /* storage unavailable — continue */
+    }
+  }
+
+  function loadRate() {
+    // Free public endpoint, no API key. Falls back to a documented static rate.
+    fetch("https://open.er-api.com/v6/latest/USD", { signal: AbortSignal.timeout(4000) })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        var rate = data && data.rates && Number(data.rates.GHS);
+        if (rate && Number.isFinite(rate) && rate > 0) {
+          ghsRate = rate;
+          renderPrices();
+        }
+      })
+      .catch(function () { /* offline or blocked — keep fallback rate */ });
+  }
+
+  function setupCurrencyToggle() {
+    document.querySelectorAll(".currency-btn").forEach(function (button) {
+      button.addEventListener("click", function () {
+        setCurrency(button.getAttribute("data-currency"));
+      });
+    });
+    loadRate();
+  }
+
+  /* ---------- Deadline urgency ---------- */
+
+  function setupCountdown() {
+    var el = document.getElementById("countdown");
+    if (!el) return;
+
+    function tick() {
+      var remaining = PRICE_DEADLINE - Date.now();
+      if (remaining <= 0) {
+        el.textContent = "Early-bird pricing has ended";
+        el.classList.add("is-ended");
+        return;
+      }
+      var days = Math.floor(remaining / 86400000);
+      var hours = Math.floor((remaining % 86400000) / 3600000);
+      var minutes = Math.floor((remaining % 3600000) / 60000);
+      el.textContent = "Early-bird price ends in " + days + "d " + hours + "h " + minutes + "m";
+    }
+
+    tick();
+    window.setInterval(tick, 60000);
+  }
+
+  /* ---------- Read aloud ---------- */
+
+  function setupReadAloud() {
+    var button = document.getElementById("listen-btn");
+    if (!button) return;
+
+    if (!("speechSynthesis" in window)) {
+      button.hidden = true;
+      return;
+    }
+
+    var speaking = false;
+
+    function stop() {
+      window.speechSynthesis.cancel();
+      speaking = false;
+      button.textContent = "▶ Listen";
+      button.setAttribute("aria-pressed", "false");
+      button.classList.remove("is-playing");
+    }
+
+    function speak() {
+      var main = document.getElementById("main");
+      if (!main) return;
+
+      var blocks = main.querySelectorAll("h1, h2, h3, p, li, summary");
+      var queue = [];
+      blocks.forEach(function (node) {
+        // Skip text inside collapsed FAQ answers until opened.
+        var details = node.closest("details");
+        if (details && !details.open) return;
+        var text = (node.innerText || node.textContent || "").trim();
+        if (text && text.length > 1) queue.push(text);
+      });
+
+      if (!queue.length) return;
+
+      speaking = true;
+      button.textContent = "■ Stop";
+      button.setAttribute("aria-pressed", "true");
+      button.classList.add("is-playing");
+
+      queue.forEach(function (text, index) {
+        var utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        utterance.onend = function () {
+          if (index === queue.length - 1) stop();
+        };
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+
+    button.addEventListener("click", function () {
+      if (speaking) stop();
+      else speak();
+    });
+
+    window.addEventListener("pagehide", stop);
+  }
+
+  /* ---------- Forms ---------- */
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function setStatus(node, message, kind) {
+    if (!node) return;
+    node.textContent = message;
+    node.className = "form-status" + (kind ? " " + kind : "");
+  }
+
+  function setupLeadForm() {
+    var form = document.getElementById("lead-form");
+    if (!form) return;
+
+    var status = document.getElementById("lead-status");
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      setStatus(status, "");
+
+      var email = form.elements.email.value.trim();
+      if (!isValidEmail(email)) {
+        setStatus(status, "Please enter a valid email address.", "err");
+        return;
+      }
+
+      var button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      setStatus(status, "Sending your free audit…");
+
+      try {
+        var response = await fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: email,
+            source: "5-minute-systems-audit",
+            currency: currency,
+            utm: getUtm()
+          })
+        });
+        var body = await response.json().catch(function () { return {}; });
+        if (!response.ok) {
+          throw new Error(body.error || "Could not sign you up. Please try again.");
+        }
+        setStatus(status, "Done. Check your inbox — your 5-Minute Systems Audit is on its way.", "ok");
+        form.reset();
+      } catch (error) {
+        setStatus(status, error && error.message ? error.message : "Something went wrong. Please try again.", "err");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
   function setupConfirmForm() {
     var form = document.getElementById("email-confirm");
     if (!form) return;
@@ -52,21 +280,19 @@
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      status.textContent = "";
-      status.className = "form-status";
+      setStatus(status, "");
 
       var email = form.elements.email.value.trim();
       var name = form.elements.name.value.trim();
 
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        status.textContent = "Please enter a valid email address.";
-        status.className = "form-status err";
+      if (!isValidEmail(email)) {
+        setStatus(status, "Please enter a valid email address.", "err");
         return;
       }
 
       var button = form.querySelector("button[type=submit]");
       button.disabled = true;
-      status.textContent = "Confirming…";
+      setStatus(status, "Confirming…");
 
       try {
         var response = await fetch("/api/selar-webhook", {
@@ -81,26 +307,38 @@
             product_id: "525zm7235j"
           })
         });
-
         var body = await response.json().catch(function () { return {}; });
-
         if (!response.ok) {
           throw new Error(body.error || "Confirmation failed. Please email sys@gabochie.com.");
         }
-
-        status.textContent = "Confirmed. Your delivery email is recorded — see you on January 15, 2027.";
-        status.className = "form-status ok";
+        setStatus(status, "Confirmed. Your delivery email is recorded — see you on January 15, 2027.", "ok");
         form.reset();
       } catch (error) {
-        status.textContent = error && error.message ? error.message : "Something went wrong. Please email sys@gabochie.com.";
-        status.className = "form-status err";
+        setStatus(status, error && error.message ? error.message : "Something went wrong. Please email sys@gabochie.com.", "err");
       } finally {
         button.disabled = false;
       }
     });
   }
 
-  readUtm();
+  /* ---------- PWA ---------- */
+
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {
+        /* not fatal — site still works online */
+      });
+    });
+  }
+
+  loadCurrency();
+  renderPrices();
+  setupCurrencyToggle();
+  setupCountdown();
+  setupReadAloud();
   decorateCtas();
+  setupLeadForm();
   setupConfirmForm();
+  registerServiceWorker();
 })();

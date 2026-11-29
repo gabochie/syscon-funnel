@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The 5-Minute Systems Audit — Free Worksheet</title>
+  <meta name="description" content="A free one-page worksheet to find one hidden system in your day and upgrade it in five minutes.">
+  <meta name="theme-color" content="#0b1f2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SystemsGabochie">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" href="/assets/icon-192.png" sizes="192x192">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .worksheet { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.2rem, 4vw, 2.4rem); margin: 1.5rem 0; }
+    .worksheet h2 { margin-top: 1.8rem; font-size: 1.4rem; }
+    .worksheet h2:first-child { margin-top: 0; }
+    .worksheet ol, .worksheet ul { padding-left: 1.3rem; }
+    .worksheet li { margin-bottom: 0.5rem; }
+    .audit-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 1rem; }
+    .audit-table th, .audit-table td { border: 1px solid var(--line); padding: 0.7rem; text-align: left; vertical-align: top; }
+    .audit-table th { background: #eef6f3; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .write-line { border-bottom: 1px solid #9fb3b8; display: inline-block; min-width: 180px; height: 1.2em; }
+    .choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+    .choice div { border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem; font-size: 0.9rem; }
+    .choice strong { display: block; color: var(--teal-dark); }
+    @media print {
+      .site-header, .site-footer, .sticky-cta, .listen-btn, .no-print { display: none !important; }
+      body { background: #fff; font-size: 12px; }
+      .wrap, .wrap.narrow { width: 100%; margin: 0; }
+      .section { padding: 0; border: 0; }
+      .worksheet { border: 0; padding: 0; }
+      a { color: #000; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><span class="brand-mark">SG</span><span>Systems<strong>Gabochie</strong></span></a>
+      <button type="button" class="listen-btn" id="listen-btn" aria-pressed="false">▶ Listen</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section legal">
+      <div class="wrap narrow">
+        <p class="eyebrow">Free · From SystemsGabochie</p>
+        <h1>The 5-Minute Systems Audit</h1>
+        <p class="lead">One page. One recurring problem. One small upgrade you can test today. This is the same lens used in <em>Systems Consciousness 101</em>, compressed into five minutes.</p>
+        <p class="no-print"><button class="btn btn-primary" type="button" onclick="window.print()">Print this worksheet</button></p>
+
+        <div class="worksheet">
+          <h2>Step 1 — Pick one friction (1 minute)</h2>
+          <p>Choose one thing that repeatedly irritates you, costs you money, or wastes your time. Be specific. “Mornings are chaotic” is too vague; “I am late to work three days a week” is usable.</p>
+          <p>My recurring friction: <span class="write-line"></span></p>
+          <p>It happens about <span class="write-line"></span> times per week.</p>
+
+          <h2>Step 2 — Map the hidden loop (2 minutes)</h2>
+          <p>Fill the row with what actually happens, not what should happen.</p>
+          <table class="audit-table">
+            <thead>
+              <tr><th>Question</th><th>Your answer</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Trigger</strong> — what starts it?</td><td>&nbsp;</td></tr>
+              <tr><td><strong>Inputs</strong> — what does it consume? (time, money, attention, people)</td><td>&nbsp;</td></tr>
+              <tr><td><strong>Steps</strong> — list the 3–5 real steps</td><td>&nbsp;</td></tr>
+              <tr><td><strong>Output</strong> — what does it actually produce?</td><td>&nbsp;</td></tr>
+              <tr><td><strong>Leak</strong> — where do time, money, or goodwill escape?</td><td>&nbsp;</td></tr>
+              <tr><td><strong>Owner</strong> — whose job is it today, really?</td><td>&nbsp;</td></tr>
+            </tbody>
+          </table>
+
+          <h2>Step 3 — Choose your move (1 minute)</h2>
+          <p>Tick one. Be honest — most problems need honing, not reinvention.</p>
+          <div class="choice">
+            <div><strong>Hone</strong>Keep the system. Fix the single biggest leak.</div>
+            <div><strong>Redesign</strong>The loop is sound but the steps are wrong. Rewrite them.</div>
+            <div><strong>Exit</strong>The system no longer serves you. Remove it deliberately.</div>
+          </div>
+          <p>My move: <span class="write-line"></span></p>
+
+          <h2>Step 4 — Write the upgrade (1 minute)</h2>
+          <p>One sentence. Small enough to do tomorrow without new tools or permission.</p>
+          <p>Tomorrow I will: <span class="write-line"></span></p>
+          <p>By Friday I will know it worked because: <span class="write-line"></span></p>
+
+          <h2>Step 5 — Run the 7-day test</h2>
+          <ol>
+            <li>Try the upgrade for seven days. Do not add a second upgrade.</li>
+            <li>Each evening, score the friction from 1 (painful) to 10 (smooth).</li>
+            <li>On day 7, decide: keep it, adjust it, or exit it.</li>
+          </ol>
+          <p>Day 1 score: <span class="write-line"></span> &nbsp; Day 7 score: <span class="write-line"></span></p>
+        </div>
+
+        <div class="no-print">
+          <h2>Want the full method?</h2>
+          <p><em>Systems Consciousness 101</em> applies this same Recognize → Audit → Document → Upgrade loop to your personal life, family, business, community, and nation. The digital ebook plus printable Field Kit arrives January 15, 2027. Early-bird price is $47 until December 7, 2026.</p>
+          <p><a class="btn btn-primary selar-cta" data-placement="free-audit" href="https://selar.com/525zm7235j">Get early-bird access — $47</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Gabochie Corp. SystemsGabochie is an imprint of Gabochie Corp.</p>
+      <nav aria-label="Legal">
+        <a href="https://gabochie.com/privacy/">Privacy</a>
+        <a href="https://gabochie.com/terms/">Terms</a>
+        <a href="/refund">Refund policy</a>
+        <a href="/">Home</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

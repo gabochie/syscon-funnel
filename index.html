@@ -2,23 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Systems Consciousness 101 — Gabochie Books</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SystemsGabochie — Systems Consciousness 101</title>
   <meta name="description" content="See the hidden systems running your life — and learn to audit, document, and upgrade them. Presale $47, rising to $67 on Dec 7. Ebook delivered Jan 15, 2027.">
+  <meta name="theme-color" content="#0b1f2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SystemsGabochie">
+  <meta property="og:site_name" content="SystemsGabochie">
   <meta property="og:title" content="Systems Consciousness 101">
   <meta property="og:description" content="A practical field guide to seeing, auditing, documenting, and upgrading the systems already inside your life.">
   <meta property="og:image" content="/assets/cover.webp">
   <meta property="og:type" content="book">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="icon" href="/assets/icon-192.png" sizes="192x192">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="Gabochie Books home">
-        <span class="brand-mark">GB</span>
-        <span>Gabochie <strong>Books</strong></span>
+      <a class="brand" href="/" aria-label="SystemsGabochie home">
+        <span class="brand-mark">SG</span>
+        <span>Systems<strong>Gabochie</strong></span>
       </a>
-      <span class="header-note">Presale · Early-bird closing Dec 7, 2026</span>
+      <div class="header-actions">
+        <div class="currency-toggle" role="group" aria-label="Display currency">
+          <button type="button" class="currency-btn is-active" data-currency="USD" aria-pressed="true">USD</button>
+          <button type="button" class="currency-btn" data-currency="GHS" aria-pressed="false">GHS</button>
+        </div>
+        <button type="button" class="listen-btn" id="listen-btn" aria-pressed="false">▶ Listen</button>
+      </div>
     </div>
   </header>
 
@@ -26,22 +40,43 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Gabochie Books · Presale</p>
+          <p class="eyebrow">SystemsGabochie · Presale</p>
           <h1>Systems Consciousness <span>101</span></h1>
           <p class="subhead">How to See the Hidden Engines Running Your Life—and Audit, Document, and Upgrade the Systems Already Inside Your Habits, Family, Business, Community, and Nation</p>
 
           <div class="price-block" aria-label="Early bird price">
-            <span class="was">$67</span>
-            <span class="now">$47</span>
+            <span class="was js-price" data-usd="67">$67</span>
+            <span class="now js-price" data-usd="47">$47</span>
             <span class="price-label">early-bird · ends Dec 7</span>
           </div>
+          <span id="countdown" aria-live="polite"></span>
 
-          <a class="btn btn-primary selar-cta" data-placement="hero" href="https://selar.com/525zm7235j">Get early-bird access — $47</a>
+          <a class="btn btn-primary selar-cta" data-placement="hero" href="https://selar.com/525zm7235j">Get early-bird access — <span class="js-price" data-usd="47">$47</span></a>
           <p class="trust-line">Digital ebook · Delivered <strong>January 15, 2027</strong> · 14-day refund from delivery</p>
+          <ul class="micro-trust">
+            <li>Secure checkout by Selar</li>
+            <li>14-day money-back guarantee</li>
+            <li id="currency-note">Charged in USD by Selar</li>
+          </ul>
         </div>
         <div class="hero-art">
-          <img src="/assets/cover.webp" alt="Cover of Systems Consciousness 101 by Gideon Abochie" width="640" height="800">
+          <img src="/assets/cover.webp" alt="Cover of Systems Consciousness 101 by Gideon Abochie" width="1200" height="1200">
         </div>
+      </div>
+    </section>
+
+    <section class="section lead-magnet" id="free-kit">
+      <div class="wrap narrow">
+        <p class="eyebrow">Free · No payment needed</p>
+        <h2>Start with the 5-Minute Systems Audit</h2>
+        <p>Before you buy anything, see one hidden engine in your own day. Get the one-page worksheet plus a short five-email course that teaches you to Recognize, Audit, Document, and Upgrade what you already have.</p>
+        <form id="lead-form" novalidate>
+          <label for="lead-email">Email address</label>
+          <input id="lead-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <button class="btn btn-primary" type="submit">Send me the free audit</button>
+          <p class="form-status" id="lead-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="fineprint">No spam. One useful email every few days. Unsubscribe anytime.</p>
       </div>
     </section>
 
@@ -105,7 +140,19 @@
           <li>5-Dimension Upgrade Scorecard</li>
           <li>Weekly / quarterly Review Card</li>
         </ul>
-        <p class="mid-cta-wrap"><a class="btn btn-primary selar-cta" data-placement="mid" href="https://selar.com/525zm7235j">Lock in $47 before Dec 7</a></p>
+        <p class="mid-cta-wrap"><a class="btn btn-primary selar-cta" data-placement="mid" href="https://selar.com/525zm7235j">Lock in <span class="js-price" data-usd="47">$47</span> before Dec 7</a></p>
+      </div>
+    </section>
+
+    <section class="section trust-guarantee">
+      <div class="wrap">
+        <h2>Buy with confidence</h2>
+        <div class="trust-grid">
+          <article><strong>14-Day “See It For Yourself” Guarantee</strong><p>Read the ebook for 14 days after delivery. If it does not change how you see your systems, email for a full refund. No forms, no arguments.</p></article>
+          <article><strong>Secure checkout by Selar</strong><p>Payments are processed by Selar. This site never sees or stores your card details.</p></article>
+          <article><strong>Transparent presale</strong><p>This is a book in progress, not a finished product pretending to be. You pay $47 now instead of $67 later, and get it on Jan 15, 2027.</p></article>
+          <article><strong>Real support</strong><p>Questions go to <a href="mailto:sys@gabochie.com">sys@gabochie.com</a>, answered by the author’s team — not a bot.</p></article>
+        </div>
       </div>
     </section>
 
@@ -121,9 +168,10 @@
         <h2>Questions, answered</h2>
         <details><summary>When do I get the book?</summary><p>On <strong>January 15, 2027</strong>. A download link will be emailed to the address on your Selar receipt.</p></details>
         <details><summary>Is this a finished book?</summary><p>No. This is a presale of a book in progress — that is why it is $47 instead of the $67 public price.</p></details>
-        <details><summary>Can I cancel?</summary><p>Yes. You have 14 days from delivery to request a refund, no questions asked. See the <a href="/refund.html">refund policy</a>.</p></details>
+        <details><summary>Can I cancel?</summary><p>Yes. You have 14 days from delivery to request a refund, no questions asked. See the <a href="/refund">refund policy</a>.</p></details>
         <details><summary>How do I get it?</summary><p>By download link, emailed on delivery day. Nothing is shipped physically.</p></details>
         <details><summary>Is my payment secure?</summary><p>Payments are handled by Selar. This site never sees your card details.</p></details>
+        <details><summary>Can I pay in Ghana cedis?</summary><p>You can view the approximate GHS amount with the toggle above. Selar charges the $47 USD price; your bank or wallet handles conversion.</p></details>
         <details><summary>Who do I contact?</summary><p>Reply to <a href="mailto:sys@gabochie.com">sys@gabochie.com</a>.</p></details>
       </div>
     </section>
@@ -131,21 +179,26 @@
     <section class="section final-cta">
       <div class="wrap narrow center">
         <h2>Stop chasing new fixes. Start seeing what is already there.</h2>
-        <p class="final-price"><span class="was">$67</span> <span class="now">$47</span> · early-bird ends Dec 7, 2026</p>
-        <a class="btn btn-primary btn-large selar-cta" data-placement="final" href="https://selar.com/525zm7235j">Get early-bird access — $47</a>
+        <p class="final-price"><span class="was js-price" data-usd="67">$67</span> <span class="now js-price" data-usd="47">$47</span> · early-bird ends Dec 7, 2026</p>
+        <a class="btn btn-primary btn-large selar-cta" data-placement="final" href="https://selar.com/525zm7235j">Get early-bird access — <span class="js-price" data-usd="47">$47</span></a>
         <p class="trust-line">Digital ebook · Delivered Jan 15, 2027 · 14-day refund from delivery</p>
       </div>
     </section>
   </main>
 
+  <div class="sticky-cta">
+    <span><strong class="js-price" data-usd="47">$47</strong> early-bird</span>
+    <a class="btn btn-primary selar-cta" data-placement="sticky" href="https://selar.com/525zm7235j">Get access</a>
+  </div>
+
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>© 2026 Gabochie Corp. Gabochie Books is an imprint of Gabochie Corp.</p>
+      <p>© 2026 Gabochie Corp. SystemsGabochie is an imprint of Gabochie Corp.</p>
       <nav aria-label="Legal">
         <a href="https://gabochie.com/privacy/">Privacy</a>
         <a href="https://gabochie.com/terms/">Terms</a>
         <a href="https://gabochie.com/cookies/">Cookies</a>
-        <a href="/refund.html">Refund policy</a>
+        <a href="/refund">Refund policy</a>
       </nav>
     </div>
   </footer>
