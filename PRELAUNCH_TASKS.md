@@ -35,12 +35,14 @@ Everything in this list cannot be automated from the repo because it needs dashb
 | B4 | Create buyer list **SC101 — Presale Buyers** and paste numeric ID into `BREVO_LIST_ID` | — | ⬜ |
 | B5 | Build **SC101 — Interactive Audit Nurture** from `BREVO_EMAIL_SEQUENCE.md` | — | ⬜ 5 emails |
 | B5b | Build **SC101 — Full Audit Follow-up** from `BREVO_EMAIL_SEQUENCE.md` | — | ⬜ 4 emails, trigger `full_audit_request` |
+| B5c | Build **SC101 — Private Audit Application** from `BREVO_EMAIL_SEQUENCE.md` | — | ⬜ 4 emails, trigger `private_audit_request`; exclude from generic/full nurture |
 | B6 | Build **SC101 — Presale Buyer** from `BREVO_EMAIL_SEQUENCE.md` | — | ⬜ 6 emails |
-| B7 | Set reply-to `sys@gabochie.com` on all three automations | — | ⬜ |
+| B7 | Set reply-to `sys@gabochie.com` on all four automations | — | ⬜ |
 | B8 | Replace `DELIVERY_LINK_HERE` in buyer email 5 with the real download URL | — | ⬜ Before Jan 15 |
 | B9 | Send a test of every email to `sys@gabochie.com`, check inbox, links, and reply-to | — | ⬜ Do before T-1h |
 | B10 | Opt-in / consent wording matches Brevo list settings | — | ⬜ Forms say “no spam, unsubscribe anytime” |
 | B11 | Pre-create `AUDIT_*` contact attributes and confirm `AUDIT_REPORT_URL` reopens the report | — | ⬜ |
+| B12 | Pre-create `PRIVATE_SEGMENT`, `PRIVATE_URGENCY`, `PRIVATE_NOTES`, `PRIVATE_STATUS`, `PRIVATE_APPLICATION_DATE`; confirm no price is quoted in the private sequence | — | ⬜ |
 
 ---
 
@@ -64,7 +66,7 @@ Everything in this list cannot be automated from the repo because it needs dashb
 | # | Task | Owner | Status |
 |---|---|---|---|
 | D1 | Ebook + Field Kit finished and uploaded to a deliverable URL | — | ⬜ Due Jan 15, 2027 |
-| D2 | Interactive 6-question audit + instant report + playbook unlock at `/free-audit` | — | ✅ Done |
+| D2 | Interactive 6-question audit + instant report + playbook unlock + private application at `/free-audit` | — | ✅ Done |
 | D3 | Refund policy live at `/refund`, 14 days from delivery | — | ✅ Done |
 | D4 | Neutral legal/contact wording confirmed — no corporate legal links | — | ⬜ Add neutral privacy/terms pages only if required |
 | D5 | Presale disclosed clearly (book in progress, digital only) | — | ✅ On sales page, FAQ, refund page, emails |
@@ -89,6 +91,7 @@ Everything in this list cannot be automated from the repo because it needs dashb
 | E10 | Mobile layout: sticky CTA visible, no horizontal scroll, buttons tappable | ⬜ |
 | E11 | Keyboard navigation and focus states work | ⬜ |
 | E12 | No secrets in Git: `git grep -E 'BREVO_API_KEY|SELAR_WEBHOOK_SECRET'` returns only template names | ⬜ |
+| E12b | Test private application: valid submit returns `route: private`, missing notes/segment are rejected, no price is shown | ⬜ |
 | E13 | At 09:00 UTC, announce; watch logs and Brevo contacts | ⬜ |
 | E14 | T+1h: report clicks, leads, sales, errors | ⬜ |
 | E15 | T+24h: send launch report | ⬜ |
@@ -98,7 +101,7 @@ Everything in this list cannot be automated from the repo because it needs dashb
 ## F. Known gaps to be honest about
 
 1. **No testimonials or social proof yet.** Trust section uses guarantee, secure checkout, transparent presale disclosure, and real support. Do not fabricate quotes.
-2. **No email sequence exists inside Brevo yet.** The full copy is in `BREVO_EMAIL_SEQUENCE.md` and needs to be built manually.
+2. **No email sequence exists inside Brevo yet.** The full copy for all four automations is in `BREVO_EMAIL_SEQUENCE.md` and needs to be built manually.
 3. **Currency conversion is display-only.** The free public rate API has a static fallback; Selar charges USD.
 4. **Selar webhook capability is unconfirmed.** The fallback form is live and safe.
 5. **`sys@gabochie.com` must exist before go-live.** This is the single hardest blocker.

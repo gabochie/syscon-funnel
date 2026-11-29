@@ -54,6 +54,14 @@
     .bump .form-status.ok { color: #8ee0d0; }
     .bump .form-status.err { color: #ffb4a2; }
     .bump .audit-ghost { background: transparent; color: #fff; border-color: #6f8a90; }
+    .private-lane { margin-top: 1.4rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfc; }
+    .private-lane .eyebrow { color: var(--accent); }
+    .private-lane label { display: block; font-weight: 700; margin: .85rem 0 .35rem; font-size: .9rem; }
+    .private-lane input[type="email"], .private-lane input[type="text"], .private-lane select, .private-lane textarea { width: 100%; max-width: 560px; padding: .75rem .85rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; }
+    .private-lane textarea { min-height: 104px; resize: vertical; }
+    .private-lane .btn { margin-top: 1rem; }
+    .private-lane .form-status.ok { color: var(--teal-dark); }
+    .private-lane .form-status.err { color: #a33; }
     @media (max-width: 520px) {
       .score-badge { width: 76px; height: 76px; font-size: 1.35rem; }
       .audit-actions .btn { flex: 1 1 130px; text-align: center; }
@@ -124,6 +132,44 @@
               </form>
               <p id="full-download-wrap" hidden><button id="download-full" type="button" class="btn btn-primary">Download the full playbook</button></p>
               <p class="fineprint">No spam. An instant download plus a short practical sequence. Unsubscribe anytime.</p>
+            </div>
+
+            <div class="private-lane" id="private-lane">
+              <p class="eyebrow">Private lane · by application</p>
+              <h3>When the playbook is not enough</h3>
+              <p>If the loop touches several people, money you cannot afford to lose, or a household or company that cannot run on memory, apply for a private systems audit. I take a small number of scoping calls and will tell you honestly whether this is the right next step.</p>
+              <form id="private-audit-form" novalidate>
+                <label for="private-name">Your name</label>
+                <input id="private-name" name="name" type="text" autocomplete="name" placeholder="Optional">
+
+                <label for="private-email">Email address</label>
+                <input id="private-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+
+                <label for="private-segment">Which best describes you?</label>
+                <select id="private-segment" name="segment" required>
+                  <option value="Business owner / operator">Business owner / operator</option>
+                  <option value="Executive / manager">Executive / manager</option>
+                  <option value="Private client / household">Private client / household</option>
+                  <option value="Advisor / family office">Advisor / family office</option>
+                  <option value="Community / NGO leader">Community / NGO leader</option>
+                  <option value="Other">Other</option>
+                </select>
+
+                <label for="private-urgency">How soon do you want clarity?</label>
+                <select id="private-urgency" name="urgency">
+                  <option value="This week">This week</option>
+                  <option value="This month">This month</option>
+                  <option value="Exploring">Exploring</option>
+                </select>
+
+                <label for="private-notes">The loop in five lines</label>
+                <textarea id="private-notes" name="notes" required placeholder="Trigger, owner, steps, check, output. Plain language is fine."></textarea>
+                <input type="hidden" name="website" value="">
+
+                <button id="private-audit-btn" class="btn btn-primary" type="submit">Apply for a private systems audit</button>
+                <p id="private-audit-status" class="form-status" role="status" aria-live="polite"></p>
+              </form>
+              <p class="fineprint">Application only. No price is quoted here; scope and fee follow a short scoping call. No order bump at Selar checkout.</p>
             </div>
 
             <p class="mid-cta-wrap">Want the complete field guide? <a class="btn btn-primary selar-cta" data-placement="free-audit-result" href="https://selar.com/525zm7235j">Get the book — <span class="js-price" data-usd="47">$47</span> early bird</a></p>
@@ -441,7 +487,7 @@
         "Early-bird $47 until Dec 7 2026: https://selar.com/525zm7235j",
         "",
         "7. WHEN TO GET HUMAN HELP",
-        "If this touches several people, money you cannot afford to lose, or a recurring conflict, reply to sys@gabochie.com with the word AUDIT and describe the loop in five lines.",
+        "If this touches several people, money you cannot afford to lose, or a recurring conflict, use the private application on this report page, or reply to sys@gabochie.com with the word AUDIT and describe the loop in five lines.",
         "",
         "This playbook is generated from your own answers. It is a practical starting point, not a professional diagnosis.",
         "© 2026 SystemsGabochie · Gideon Abochie, Systems Designer · Architect · Consultant"
@@ -493,6 +539,10 @@
       if (form) form.reset();
       var status = document.getElementById("full-audit-status");
       if (status) { status.textContent = ""; status.className = "form-status"; }
+      var privateForm = document.getElementById("private-audit-form");
+      if (privateForm) privateForm.reset();
+      var privateStatus = document.getElementById("private-audit-status");
+      if (privateStatus) { privateStatus.textContent = ""; privateStatus.className = "form-status"; }
       renderStep();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -540,6 +590,72 @@
       } catch (error) {
         document.getElementById("full-download-wrap").hidden = false;
         status.textContent = "Your playbook is unlocked below. We could not save your email for follow-up right now — email sys@gabochie.com if you want the sequence.";
+        status.className = "form-status err";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    var privateForm = document.getElementById("private-audit-form");
+    privateForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var status = document.getElementById("private-audit-status");
+      var button = document.getElementById("private-audit-btn");
+      var name = privateForm.elements.name.value.trim();
+      var email = privateForm.elements.email.value.trim();
+      var segment = privateForm.elements.segment.value.trim();
+      var urgency = privateForm.elements.urgency.value.trim();
+      var notes = privateForm.elements.notes.value.trim();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.textContent = "Please enter a valid email address.";
+        status.className = "form-status err";
+        return;
+      }
+      if (!segment) {
+        status.textContent = "Please choose the description that fits best.";
+        status.className = "form-status err";
+        return;
+      }
+      if (notes.replace(/\s+/g, "").length < 10) {
+        status.textContent = "Please describe the loop in a few plain lines.";
+        status.className = "form-status err";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Sending your application…";
+      status.className = "form-status";
+
+      try {
+        var response = await fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: email,
+            source: "private-audit-application",
+            website: privateForm.elements.website.value,
+            name: name,
+            segment: segment,
+            urgency: urgency,
+            notes: notes,
+            score: lastResult ? lastResult.score : 0,
+            profile: lastResult ? lastResult.dimension : "",
+            leak: lastResult ? lastResult.leak : "",
+            bottleneck: lastResult ? lastResult.bottleneck : "",
+            move: lastResult ? lastResult.move : "",
+            reportUrl: reportUrl(),
+            answers: lastResult ? lastResult.chosen : [],
+            utm: getUtm()
+          })
+        });
+        var body = await response.json().catch(function () { return {}; });
+        if (!response.ok) throw new Error(body.error || "Could not send the application. Please try again.");
+        status.textContent = "Application received. Watch sys@gabochie.com for a short scoping note — no fee is quoted until scope is clear.";
+        status.className = "form-status ok";
+        privateForm.reset();
+      } catch (error) {
+        status.textContent = "We could not send your application right now. Email sys@gabochie.com with the word PRIVATE and your five-line loop.";
         status.className = "form-status err";
       } finally {
         button.disabled = false;

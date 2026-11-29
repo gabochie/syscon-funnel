@@ -4,7 +4,8 @@
 **Live page:** `https://sys.gabochie.com/free-audit`
 **Home capture:** `POST /api/lead` with source `interactive-audit-basic`
 **Playbook capture:** `POST /api/lead` with source `interactive-audit-full`
-**Endpoint:** Brevo contact + `lead_magnet_request`; full unlock also fires `full_audit_request`.
+**Private capture:** `POST /api/lead` with source `private-audit-application`
+**Endpoint:** Brevo contact + `lead_magnet_request`; full unlock also fires `full_audit_request`; private application fires `private_audit_request` instead of the generic lead event.
 
 ## Why this changed
 
@@ -15,6 +16,7 @@ The old magnet asked people to print a worksheet. That adds friction outside the
 3. No email required for the basic result.
 4. An optional unlock for the full audit + solutions playbook, generated from the same answers.
 5. A follow-up sequence that sells to the people who self-identified as committed.
+6. A private-lane application for cases that touch several people, material money or recurring conflict.
 
 It still teaches the core loop — Recognize → Audit → Document → Upgrade — but it does it by making the reader see their own loop first.
 
@@ -56,26 +58,38 @@ It still teaches the core loop — Recognize → Audit → Document → Upgrade 
 
 The full playbook is generated in the browser from the reader's own answers. Nothing is fabricated and there is no extra file to maintain.
 
+### Private systems audit — application only
+
+Below the playbook bump, readers can apply for a private systems audit when the loop is bigger than a self-serve fix. The form asks for:
+
+- name (optional)
+- email
+- segment: business owner / operator, executive / manager, private client / household, advisor / family office, community / NGO leader, or other
+- urgency: this week / this month / exploring
+- the loop in five lines: trigger, owner, steps, check, output
+
+No price is shown and no package is promised. Scope and fee follow a short scoping call. This is the qualification layer for B2B operators and later private-client work; it is not an upsell at the Selar checkout.
+
 ## Shareable report URL
 
 Every result can be reopened with a URL like:
 
 `https://sys.gabochie.com/free-audit?report=<encoded-answers>`
 
-That URL is sent to Brevo as `AUDIT_REPORT_URL` when someone unlocks the playbook, so Email 1 of the follow-up can link back to the reader's own report on any device.
+That URL is sent to Brevo as `AUDIT_REPORT_URL` when someone unlocks the playbook or applies for a private audit, so Email 1 of either follow-up can link back to the reader's own report on any device.
 
 ## Brevo fields written
 
-For both sources:
+For all sources:
 
 | Attribute | Value |
 |---|---|
-| `LEAD_MAGNET` | `2-Minute Systems Audit` or `Full Systems Audit + Solutions Playbook` |
+| `LEAD_MAGNET` | `2-Minute Systems Audit`, `Full Systems Audit + Solutions Playbook`, or `Private Systems Audit Application` |
 | `LEAD_DATE` | ISO timestamp |
 | `UTM_SOURCE` / `UTM_MEDIUM` / `UTM_CAMPAIGN` | captured from URL or session |
 | `UTM_CONTENT` / `UTM_TERM` | captured when present |
 
-Additional attributes on full unlock:
+Additional attributes on full unlock and private application:
 
 | Attribute | Value |
 |---|---|
@@ -87,23 +101,37 @@ Additional attributes on full unlock:
 | `AUDIT_REPORT_URL` | Shareable report link |
 | `AUDIT_ANSWERS` | JSON snapshot of the six answers |
 
+Additional attributes on private application only:
+
+| Attribute | Value |
+|---|---|
+| `FIRSTNAME` | Name when supplied |
+| `PRIVATE_SEGMENT` | One of the six application choices |
+| `PRIVATE_URGENCY` | This week / This month / Exploring |
+| `PRIVATE_NOTES` | The five-line loop, clipped to 1,200 characters |
+| `PRIVATE_STATUS` | `New` on capture; update manually after the scoping call |
+| `PRIVATE_APPLICATION_DATE` | ISO timestamp |
+
 ## Events
 
 | Event | When | Automation |
 |---|---|---|
 | `lead_magnet_request` | Home email form or full unlock | **SC101 — Interactive Audit Nurture** |
 | `full_audit_request` | Full playbook unlock only | **SC101 — Full Audit Follow-up** |
+| `private_audit_request` | Private audit application only | **SC101 — Private Audit Application** |
 
 ## Honest limits
 
 - The score is a self-report heuristic, not a psychometric test or professional diagnosis.
 - The playbook recommends next steps; it does not promise an outcome.
-- The human audit CTA says “reply AUDIT” rather than quoting an unvalidated price.
+- The human audit CTA says “reply AUDIT” or “apply for a private systems audit” rather than quoting an unvalidated price.
+- The private lane is an application, not a booked sale; fee and scope follow a scoping call.
 - No upsell or order bump is added to the Selar book checkout.
 
 ## Manual setup required
 
 1. Keep Brevo list **SC101 — Free Audit Leads** and set `BREVO_LEAD_LIST_ID`.
-2. Build the three automations in `BREVO_EMAIL_SEQUENCE.md`.
-3. Pre-create `full_audit_request` and the `AUDIT_*` contact attributes.
+2. Build the four automations in `BREVO_EMAIL_SEQUENCE.md`.
+3. Pre-create `full_audit_request`, `private_audit_request`, the `AUDIT_*` attributes and the `PRIVATE_*` contact attributes.
 4. Test that `AUDIT_REPORT_URL` reopens the correct report.
+5. Confirm a private application does not also enter the generic lead nurture automation.

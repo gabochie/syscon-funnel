@@ -4,16 +4,17 @@
 
 **Not yet.** No Brevo API key was available in this environment, so nothing was created inside your Brevo account. The site is already wired to create contacts and fire the events that trigger the sequences below. Create the automations in Brevo using this copy, then the selling continues automatically.
 
-Two audiences, two automations. Do not mix them.
+Four audiences, four automations. Do not mix them.
 
 | Automation | Trigger | Goal |
 |---|---|---|
 | **SC101 — Interactive Audit Nurture** | `lead_magnet_request` event or list `BREVO_LEAD_LIST_ID` | Turn a free audit user into a $47 presale buyer |
 | **SC101 — Full Audit Follow-up** | `full_audit_request` event | Sell to the committed: playbook use, book, then a human systems audit |
 | **SC101 — Presale Buyer** | `presale_purchase` event or list `BREVO_LIST_ID` | Deliver, keep trust high, and protect against refunds |
+| **SC101 — Private Audit Application** | `private_audit_request` event | Qualify B2B/private-client applications and book a scoping call |
 
-Sender for both: **SystemsGabochie · Gideon Abochie** · `hello@gabochie.com`
-Reply-to for both: `sys@gabochie.com`
+Sender for all four: **SystemsGabochie · Gideon Abochie** · `hello@gabochie.com`
+Reply-to for all four: `sys@gabochie.com`
 
 ---
 
@@ -300,14 +301,94 @@ CTA: `https://selar.com/525zm7235j`
 
 ---
 
+## Automation 4 — Private Audit Application (4 emails)
+
+Trigger: `private_audit_request`. This person finished the audit and applied for a private systems audit. They are not being sold a package here: the job is to qualify the case, protect trust, and book a short scoping call. No fee is quoted in these emails.
+
+### Email 1 — Immediate
+
+**Subject:** I got your private audit application
+**Preheader:** What happens next — and what not to send yet.
+
+> Hello {{ params.FIRSTNAME | default: "there" }},
+>
+> I received your application for a private systems audit. You described yourself as {{ params.PRIVATE_SEGMENT | default: "a private client" }} and your urgency as {{ params.PRIVATE_URGENCY | default: "exploring" }}.
+>
+> Your audit snapshot is still here: **[Open your report]({{ params.AUDIT_REPORT_URL | default: "https://sys.gabochie.com/free-audit" }})**. Friction score: {{ params.AUDIT_SCORE | default: "?" }}/100. Bottleneck: {{ params.AUDIT_BOTTLENECK | default: "the one you named" }}.
+>
+> Next: I read the five lines and reply with either two scoping windows, a suggestion that the free playbook or book is enough, or an honest “not now”. **Please do not send documents, account details, or anything sensitive yet.**
+>
+> No fee is quoted in this email. Scope and fee come after a short call.
+>
+> — Gideon Abochie, Systems Designer · Architect · Consultant
+
+CTA: `{{ params.AUDIT_REPORT_URL | default: "https://sys.gabochie.com/free-audit" }}`
+
+### Email 2 — +1 day
+
+**Subject:** The five lines I need
+**Preheader:** Trigger, owner, steps, check, output.
+
+> Hello {{ params.FIRSTNAME | default: "there" }},
+>
+> If you replied with a paragraph, no problem. I can work from it. If you prefer the clean version, use these five lines:
+>
+> 1. **Trigger** — what starts the loop?
+> 2. **Owner** — whose name is on it?
+> 3. **Steps** — what actually happens, not what the document says?
+> 4. **Check** — how do you know it is done?
+> 5. **Output** — what should exist at the end?
+>
+> Reply to this email with **PRIVATE** and the five lines. Plain language is better than polished language. No attachments needed.
+>
+> — Gideon
+
+CTA: reply to `sys@gabochie.com`
+
+### Email 3 — +3 days
+
+**Subject:** Three honest outcomes after a private audit
+**Preheader:** Hone, redesign, or stop.
+
+> Hello {{ params.FIRSTNAME | default: "there" }},
+>
+> A private audit does not always end in a paid engagement. There are three honest outcomes:
+>
+> - **Hone** — the loop is sound; fix one owner, hand-off or decision rule.
+> - **Redesign** — the steps are wrong; rewrite the loop before more effort goes into it.
+> - **Exit** — the system no longer serves the goal; remove it deliberately.
+>
+> If your case is simple, the free playbook or *Systems Consciousness 101* is enough: **[See the book →](https://selar.com/525zm7235j)**. If it touches several people, money you cannot afford to lose, or a recurring conflict, reply **PRIVATE** with two time windows and your timezone.
+>
+> — Gideon
+
+CTA: `https://selar.com/525zm7235j`
+
+### Email 4 — +7 days
+
+**Subject:** Close the loop or park it
+**Preheader:** No pressure — just a clear next step.
+
+> Hello {{ params.FIRSTNAME | default: "there" }},
+>
+> If you still want a scoping call, reply **PRIVATE** with two time windows and your timezone. If the issue is settled or the timing is wrong, no action is needed — your report stays here: **[Open your audit]({{ params.AUDIT_REPORT_URL | default: "https://sys.gabochie.com/free-audit" }})**.
+>
+> I would rather you park it than pay for a system audit you do not need.
+>
+> — Gideon
+
+CTA: `{{ params.AUDIT_REPORT_URL | default: "https://sys.gabochie.com/free-audit" }}`
+
+---
+
 ## Setup checklist in Brevo
 
 1. Verify sender domain `gabochie.com` and sender `hello@gabochie.com` (already authenticated per brief).
-2. Set reply-to `sys@gabochie.com` on all three automations.
+2. Set reply-to `sys@gabochie.com` on all four automations.
 3. Create list **SC101 — Free Audit Leads** → put ID in `BREVO_LEAD_LIST_ID`.
 4. Create list **SC101 — Presale Buyers** → put ID in `BREVO_LIST_ID`.
-5. Pre-create custom events: `lead_magnet_request`, `full_audit_request`, `presale_purchase`.
-6. Add contact attributes: `FIRSTNAME`, `AUDIT_SCORE`, `AUDIT_DIMENSION`, `AUDIT_LEAK`, `AUDIT_BOTTLENECK`, `AUDIT_MOVE`, `AUDIT_REPORT_URL`, `AUDIT_ANSWERS`.
-7. Build the three automations above. Trigger on events, not only on list join, so data lands before email 1 sends.
-8. Suppress buyers from **Full Audit Follow-up** once `presale_purchase` fires.
-9. Send a test to `sys@gabochie.com` and confirm the reply-to and `AUDIT_REPORT_URL` link work before launch.
+5. Pre-create custom events: `lead_magnet_request`, `full_audit_request`, `private_audit_request`, `presale_purchase`.
+6. Add contact attributes: `FIRSTNAME`, `AUDIT_SCORE`, `AUDIT_DIMENSION`, `AUDIT_LEAK`, `AUDIT_BOTTLENECK`, `AUDIT_MOVE`, `AUDIT_REPORT_URL`, `AUDIT_ANSWERS`, `PRIVATE_SEGMENT`, `PRIVATE_URGENCY`, `PRIVATE_NOTES`, `PRIVATE_STATUS`, `PRIVATE_APPLICATION_DATE`.
+7. Build the four automations above. Trigger on events, not only on list join, so data lands before email 1 sends.
+8. Suppress buyers from **Full Audit Follow-up** and **Interactive Audit Nurture** once `presale_purchase` fires. Do not send those two sequences to a `private_audit_request` lead; the private sequence owns that person.
+9. Send a test to `sys@gabochie.com` and confirm the reply-to, `AUDIT_REPORT_URL` link and `PRIVATE_*` attributes work before launch.

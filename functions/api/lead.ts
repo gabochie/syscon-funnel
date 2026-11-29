@@ -24,14 +24,28 @@ interface LeadMeta {
   move: string;
   reportUrl: string;
   answers: AuditAnswer[];
+  privateName: string;
+  privateSegment: string;
+  privateUrgency: string;
+  privateNotes: string;
 }
 
 const MAX_BODY_BYTES = 24 * 1024;
 const ALLOWED_SOURCES = new Set([
   "interactive-audit-basic",
   "interactive-audit-full",
+  "private-audit-application",
   "5-minute-systems-audit",
 ]);
+const PRIVATE_SEGMENTS = new Set([
+  "Business owner / operator",
+  "Executive / manager",
+  "Private client / household",
+  "Advisor / family office",
+  "Community / NGO leader",
+  "Other",
+]);
+const PRIVATE_URGENCIES = new Set(["This week", "This month", "Exploring"]);
 
 function json(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -95,6 +109,16 @@ function auditReportUrl(value: unknown, env: LeadEnv): string {
   return "";
 }
 
+function privateSegment(value: unknown): string {
+  const candidate = clip(value, 120);
+  return PRIVATE_SEGMENTS.has(candidate) ? candidate : "Other";
+}
+
+function privateUrgency(value: unknown): string {
+  const candidate = clip(value, 60);
+  return PRIVATE_URGENCIES.has(candidate) ? candidate : "Exploring";
+}
+
 async function brevoFetch(env: LeadEnv, path: string, init: RequestInit): Promise<Response> {
   const apiKey = env.BREVO_API_KEY;
   if (!apiKey) throw new Error("BREVO_API_KEY is not configured");
@@ -113,8 +137,14 @@ async function brevoFetch(env: LeadEnv, path: string, init: RequestInit): Promis
 
 async function upsertLead(env: LeadEnv, email: string, utm: Record<string, string>, meta: LeadMeta): Promise<void> {
   const isFull = meta.source === "interactive-audit-full";
+  const isPrivate = meta.source === "private-audit-application";
+  const hasAudit = isFull || isPrivate;
   const attributes: Record<string, string> = {
-    LEAD_MAGNET: isFull ? "Full Systems Audit + Solutions Playbook" : "2-Minute Systems Audit",
+    LEAD_MAGNET: isPrivate
+      ? "Private Systems Audit Application"
+      : isFull
+        ? "Full Systems Audit + Solutions Playbook"
+        : "2-Minute Systems Audit",
     UTM_SOURCE: utm.utm_source || "",
     UTM_MEDIUM: utm.utm_medium || "",
     UTM_CAMPAIGN: utm.utm_campaign || "",
@@ -123,7 +153,16 @@ async function upsertLead(env: LeadEnv, email: string, utm: Record<string, strin
     LEAD_DATE: new Date().toISOString(),
   };
 
-  if (isFull) {
+  if (isPrivate) {
+    if (meta.privateName) attributes.FIRSTNAME = meta.privateName;
+    attributes.PRIVATE_SEGMENT = meta.privateSegment;
+    attributes.PRIVATE_URGENCY = meta.privateUrgency;
+    attributes.PRIVATE_NOTES = meta.privateNotes;
+    attributes.PRIVATE_STATUS = "New";
+    attributes.PRIVATE_APPLICATION_DATE = new Date().toISOString();
+  }
+
+  if (hasAudit) {
     attributes.AUDIT_SCORE = meta.score === "" ? "" : String(meta.score);
     attributes.AUDIT_DIMENSION = meta.profile;
     attributes.AUDIT_LEAK = meta.leak;
@@ -229,34 +268,41 @@ export async function onRequestPost(context: LeadContext): Promise<Response> {
     }
 
     const isFull = source === "interactive-audit-full";
+    const isPrivate = source === "private-audit-application";
+    const privateNotes = isPrivate ? clip(payload.notes, 1200) : "";
+    if (isPrivate && !clip(payload.segment, 120)) {
+      return json({ error: "segment_required" }, 400);
+    }
+    if (isPrivate && privateNotes.replace(/\s+/g, "").length < 10) {
+      return json({ error: "notes_required" }, 400);
+    }
+
     const meta: LeadMeta = {
       source,
-      score: isFull ? auditScore(payload.score) : "",
+      score: isFull || isPrivate ? auditScore(payload.score) : "",
       profile: clip(payload.profile, 120),
       leak: clip(payload.leak, 120),
       bottleneck: clip(payload.bottleneck, 120),
       move: clip(payload.move, 120),
       reportUrl: auditReportUrl(payload.reportUrl, env),
       answers: cleanAnswers(payload.answers),
+      privateName: isPrivate ? clip(payload.name, 120) : "",
+      privateSegment: isPrivate ? privateSegment(payload.segment) : "",
+      privateUrgency: isPrivate ? privateUrgency(payload.urgency) : "",
+      privateNotes,
     };
 
     await upsertLead(env, email, utm, meta);
 
-    context.waitUntil(
-      postEvent(env, email, "lead_magnet_request", {
-        asset: isFull ? "Full Systems Audit + Solutions Playbook" : "2-Minute Systems Audit",
-        page: "https://sys.gabochie.com/free-audit",
-        source,
-      }).catch(() => {
-        /* contact is the source of truth; event failure is non-fatal */
-      }),
-    );
-
-    if (isFull) {
+    if (isPrivate) {
       context.waitUntil(
-        postEvent(env, email, "full_audit_request", {
-          asset: "Full Systems Audit + Solutions Playbook",
+        postEvent(env, email, "private_audit_request", {
+          asset: "Private Systems Audit Application",
           page: "https://sys.gabochie.com/free-audit",
+          source,
+          segment: meta.privateSegment,
+          urgency: meta.privateUrgency,
+          status: "new",
           score: meta.score === "" ? "" : meta.score,
           dimension: meta.profile,
           leak: meta.leak,
@@ -267,9 +313,36 @@ export async function onRequestPost(context: LeadContext): Promise<Response> {
           /* contact is the source of truth; event failure is non-fatal */
         }),
       );
+    } else {
+      context.waitUntil(
+        postEvent(env, email, "lead_magnet_request", {
+          asset: isFull ? "Full Systems Audit + Solutions Playbook" : "2-Minute Systems Audit",
+          page: "https://sys.gabochie.com/free-audit",
+          source,
+        }).catch(() => {
+          /* contact is the source of truth; event failure is non-fatal */
+        }),
+      );
+
+      if (isFull) {
+        context.waitUntil(
+          postEvent(env, email, "full_audit_request", {
+            asset: "Full Systems Audit + Solutions Playbook",
+            page: "https://sys.gabochie.com/free-audit",
+            score: meta.score === "" ? "" : meta.score,
+            dimension: meta.profile,
+            leak: meta.leak,
+            bottleneck: meta.bottleneck,
+            move: meta.move,
+            report_url: meta.reportUrl,
+          }).catch(() => {
+            /* contact is the source of truth; event failure is non-fatal */
+          }),
+        );
+      }
     }
 
-    return json({ ok: true, emailRecorded: true });
+    return json({ ok: true, emailRecorded: true, route: isPrivate ? "private" : "lead" });
   } catch (error) {
     console.error(JSON.stringify({
       message: "lead_handler_failed",
