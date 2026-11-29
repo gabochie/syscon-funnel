@@ -40,9 +40,10 @@ Everything in this list cannot be automated from the repo because it needs dashb
 | B7 | Set reply-to `sys@gabochie.com` on all four automations | — | ⬜ |
 | B8 | Replace `DELIVERY_LINK_HERE` in buyer email 5 with the real download URL | — | ⬜ Before Jan 15 |
 | B9 | Send a test of every email to `sys@gabochie.com`, check inbox, links, and reply-to | — | ⬜ Do before T-1h |
-| B10 | Opt-in / consent wording matches Brevo list settings | — | ⬜ Forms say “no spam, unsubscribe anytime” |
+| B10 | Opt-in / consent wording matches Brevo list settings | — | ⬜ Gate says follow-up is unsubscribe-anytime; playbook and private forms also say so |
 | B11 | Pre-create `AUDIT_*` contact attributes and confirm `AUDIT_REPORT_URL` reopens the report | — | ⬜ |
 | B12 | Pre-create `PRIVATE_SEGMENT`, `PRIVATE_URGENCY`, `PRIVATE_NOTES`, `PRIVATE_STATUS`, `PRIVATE_APPLICATION_DATE`; confirm no price is quoted in the private sequence | — | ⬜ |
+| B13 | Pre-create `FIRSTNAME`, `PHONE`, `PHONE_WHATSAPP` and confirm the PDF gate writes name, email and phone before releasing the report | — | ⬜ |
 
 ---
 
@@ -66,7 +67,7 @@ Everything in this list cannot be automated from the repo because it needs dashb
 | # | Task | Owner | Status |
 |---|---|---|---|
 | D1 | Ebook + Field Kit finished and uploaded to a deliverable URL | — | ⬜ Due Jan 15, 2027 |
-| D2 | Interactive 6-question audit + instant report + playbook unlock + private application at `/free-audit` | — | ✅ Done |
+| D2 | Interactive 6-question audit + gated SystemsGabochie-branded PDF + ecosystem offers + playbook unlock + private application at `/free-audit` | — | ✅ Done |
 | D3 | Refund policy live at `/refund`, 14 days from delivery | — | ✅ Done |
 | D4 | Neutral legal/contact wording confirmed — no corporate legal links | — | ⬜ Add neutral privacy/terms pages only if required |
 | D5 | Presale disclosed clearly (book in progress, digital only) | — | ✅ On sales page, FAQ, refund page, emails |
@@ -91,7 +92,8 @@ Everything in this list cannot be automated from the repo because it needs dashb
 | E10 | Mobile layout: sticky CTA visible, no horizontal scroll, buttons tappable | ⬜ |
 | E11 | Keyboard navigation and focus states work | ⬜ |
 | E12 | No secrets in Git: `git grep -E 'BREVO_API_KEY|SELAR_WEBHOOK_SECRET'` returns only template names | ⬜ |
-| E12b | Test private application: valid submit returns `route: private`, missing notes/segment are rejected, no price is shown | ⬜ |
+| E12b | Test private application: valid submit returns `route: private`, missing name/phone/notes/segment are rejected, no price is shown | ⬜ |
+| E12c | Test PDF gate: nothing revealed before submit; missing name/email/phone rejected; downloaded PDF opens and shows the reader's name and SystemsGabochie brand; ecosystem CTAs appear | ⬜ |
 | E13 | At 09:00 UTC, announce; watch logs and Brevo contacts | ⬜ |
 | E14 | T+1h: report clicks, leads, sales, errors | ⬜ |
 | E15 | T+24h: send launch report | ⬜ |

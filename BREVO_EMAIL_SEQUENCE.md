@@ -8,7 +8,7 @@ Four audiences, four automations. Do not mix them.
 
 | Automation | Trigger | Goal |
 |---|---|---|
-| **SC101 — Interactive Audit Nurture** | `lead_magnet_request` event or list `BREVO_LEAD_LIST_ID` | Turn a free audit user into a $47 presale buyer |
+| **SC101 — Interactive Audit Nurture** | `lead_magnet_request` event or list `BREVO_LEAD_LIST_ID` | Turn a gated PDF audit user into a $47 presale buyer |
 | **SC101 — Full Audit Follow-up** | `full_audit_request` event | Sell to the committed: playbook use, book, then a human systems audit |
 | **SC101 — Presale Buyer** | `presale_purchase` event or list `BREVO_LIST_ID` | Deliver, keep trust high, and protect against refunds |
 | **SC101 — Private Audit Application** | `private_audit_request` event | Qualify B2B/private-client applications and book a scoping call |
@@ -20,18 +20,18 @@ Reply-to for all four: `sys@gabochie.com`
 
 ## Automation 1 — Interactive Audit Nurture (5 emails)
 
-Add every contact to the lead list on `lead_magnet_request`. Emails go out at the intervals below.
+Add every contact to the lead list on `lead_magnet_request`. The gated PDF form and the full-playbook unlock both fire this event. Emails go out at the intervals below.
 
 ### Email 1 — Immediate
 
-**Subject:** Your 2-Minute Systems Audit (start here)
-**Preheader:** Six questions. One instant report. No printing.
+**Subject:** Your SystemsGabochie audit PDF (start here)
+**Preheader:** Your name on the cover. Your loop on the page.
 
 > Hello {{ params.FIRSTNAME | default: "there" }},
 >
-> Here is your audit: **[Open the 2-Minute Systems Audit](https://sys.gabochie.com/free-audit)**
+> Your branded PDF is ready. **[Open your audit report]({{ params.AUDIT_REPORT_URL | default: "https://sys.gabochie.com/free-audit" }})**
 >
-> Answer six quick questions. You get a plain-English report you can download straight away — no printing, no PDF to hunt for. Pick the thing that annoys you every week: lateness, money stress, family friction, a bottleneck at work.
+> It was generated from your six answers, with your name on it and the SystemsGabochie brand. Friction score: {{ params.AUDIT_SCORE | default: "?" }}/100. Bottleneck: {{ params.AUDIT_BOTTLENECK | default: "the one you named" }}.
 >
 > Most people find the same thing: the problem is not the person, it is the loop. Once you can see the loop, you can change it with one small move instead of a complete life overhaul.
 >
@@ -41,7 +41,7 @@ Add every contact to the lead list on `lead_magnet_request`. Emails go out at th
 >
 > P.S. Reply to this email if the audit surfaces something surprising. I read them.
 
-CTA: `https://sys.gabochie.com/free-audit`
+CTA: `{{ params.AUDIT_REPORT_URL | default: "https://sys.gabochie.com/free-audit" }}`
 
 ### Email 2 — +2 days
 
@@ -388,7 +388,7 @@ CTA: `{{ params.AUDIT_REPORT_URL | default: "https://sys.gabochie.com/free-audit
 3. Create list **SC101 — Free Audit Leads** → put ID in `BREVO_LEAD_LIST_ID`.
 4. Create list **SC101 — Presale Buyers** → put ID in `BREVO_LIST_ID`.
 5. Pre-create custom events: `lead_magnet_request`, `full_audit_request`, `private_audit_request`, `presale_purchase`.
-6. Add contact attributes: `FIRSTNAME`, `AUDIT_SCORE`, `AUDIT_DIMENSION`, `AUDIT_LEAK`, `AUDIT_BOTTLENECK`, `AUDIT_MOVE`, `AUDIT_REPORT_URL`, `AUDIT_ANSWERS`, `PRIVATE_SEGMENT`, `PRIVATE_URGENCY`, `PRIVATE_NOTES`, `PRIVATE_STATUS`, `PRIVATE_APPLICATION_DATE`.
-7. Build the four automations above. Trigger on events, not only on list join, so data lands before email 1 sends.
+6. Add contact attributes: `FIRSTNAME`, `PHONE`, `PHONE_WHATSAPP`, `AUDIT_SCORE`, `AUDIT_DIMENSION`, `AUDIT_LEAK`, `AUDIT_BOTTLENECK`, `AUDIT_MOVE`, `AUDIT_REPORT_URL`, `AUDIT_ANSWERS`, `PRIVATE_SEGMENT`, `PRIVATE_URGENCY`, `PRIVATE_NOTES`, `PRIVATE_STATUS`, `PRIVATE_APPLICATION_DATE`.
+7. Build the four automations above. Trigger on events, not only on list join, so data lands before email 1 sends. The PDF gate fires `lead_magnet_request` with asset `Branded PDF Systems Audit` plus `AUDIT_*` attributes; the full unlock fires both `lead_magnet_request` and `full_audit_request`.
 8. Suppress buyers from **Full Audit Follow-up** and **Interactive Audit Nurture** once `presale_purchase` fires. Do not send those two sequences to a `private_audit_request` lead; the private sequence owns that person.
 9. Send a test to `sys@gabochie.com` and confirm the reply-to, `AUDIT_REPORT_URL` link and `PRIVATE_*` attributes work before launch.

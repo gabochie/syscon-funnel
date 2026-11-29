@@ -15,7 +15,7 @@ Zero-build static site on Cloudflare Pages, with two Pages Functions for email c
 | `index.html` | Sales page, lead magnet form, trust/guarantee section, currency toggle, read-aloud, sticky CTA |
 | `thank-you.html` | Post-payment confirmation + buyer email fallback |
 | `refund.html` | 14-days-from-delivery refund policy |
-| `free-audit.html` | **Lead magnet** — 6-question interactive audit, instant report, full playbook unlock, private audit application |
+| `free-audit.html` | **Lead magnet** — 6-question interactive audit, gated branded PDF, ecosystem offers, full playbook unlock, private audit application |
 | `styles.css` | SystemsGabochie design, PWA/mobile styles |
 | `app.js` | UTMs, USD/GHS toggle, countdown, read aloud, both forms, service worker |
 | `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` | Installable PWA |
@@ -70,7 +70,8 @@ Attributes written by the site:
 
 - Buyer: `FIRSTNAME`, `PURCHASE_DATE`, `PRICE_PAID`, `DELIVERY_DATE`, `SOURCE`
 - Lead: `LEAD_MAGNET`, `LEAD_DATE`, `UTM_SOURCE`, `UTM_MEDIUM`, `UTM_CAMPAIGN`, `UTM_CONTENT`, `UTM_TERM`
-- Full playbook and private application: `AUDIT_SCORE`, `AUDIT_DIMENSION`, `AUDIT_LEAK`, `AUDIT_BOTTLENECK`, `AUDIT_MOVE`, `AUDIT_REPORT_URL`, `AUDIT_ANSWERS`
+- Contact gate, full unlock and private application: `FIRSTNAME`, `PHONE`, `PHONE_WHATSAPP`
+- PDF gate, full playbook and private application: `AUDIT_SCORE`, `AUDIT_DIMENSION`, `AUDIT_LEAK`, `AUDIT_BOTTLENECK`, `AUDIT_MOVE`, `AUDIT_REPORT_URL`, `AUDIT_ANSWERS`
 - Private application only: `PRIVATE_SEGMENT`, `PRIVATE_URGENCY`, `PRIVATE_NOTES`, `PRIVATE_STATUS`, `PRIVATE_APPLICATION_DATE`
 
 ---
@@ -130,7 +131,7 @@ curl.exe -i https://sys.gabochie.com/api/lead            # expect 405
 nslookup sys.gabochie.com
 ```
 
-Interactive checks: lead form → Brevo contact + event; Selar fallback form → buyer contact; GHS toggle; read aloud; Add to Home Screen; offline reload.
+Interactive checks: PDF gate rejects missing name/email/phone → branded PDF downloads with reader name → Brevo contact + `lead_magnet_request`; full playbook unlock; private application; Selar fallback form → buyer contact; GHS toggle; read aloud; Add to Home Screen; offline reload.
 
 ---
 

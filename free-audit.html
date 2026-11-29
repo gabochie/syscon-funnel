@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The 2-Minute Systems Audit — Interactive</title>
-  <meta name="description" content="Answer six quick questions and get a free plain-English systems audit report you can download instantly. No printing, no signup.">
+  <meta name="description" content="Answer six quick questions, add your name, email and WhatsApp, and download a free SystemsGabochie-branded PDF systems audit report.">
   <meta name="theme-color" content="#0b1f2a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SystemsGabochie">
@@ -54,6 +54,24 @@
     .bump .form-status.ok { color: #8ee0d0; }
     .bump .form-status.err { color: #ffb4a2; }
     .bump .audit-ghost { background: transparent; color: #fff; border-color: #6f8a90; }
+    .report-gate { margin-top: 1.5rem; padding: 1.3rem; border: 1px solid var(--teal); border-radius: 12px; background: #f0faf7; }
+    .report-gate label { display: block; font-weight: 700; margin: .8rem 0 .35rem; font-size: .9rem; }
+    .report-gate input[type="text"], .report-gate input[type="email"], .report-gate input[type="tel"] { width: 100%; max-width: 560px; padding: .75rem .85rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; }
+    .report-gate .btn { margin-top: 1rem; }
+    .report-gate .form-status.ok { color: var(--teal-dark); }
+    .report-gate .form-status.err { color: #a33; }
+    .pdf-wrap { margin-top: 1rem; padding: 1rem; border: 1px dashed var(--teal); border-radius: 10px; background: #fff; }
+    .ecosystem { margin-top: 1.6rem; padding: 1.3rem; border-radius: 12px; background: #0b1f2a; color: #f7f5ef; }
+    .ecosystem .eyebrow { color: #8ee0d0; }
+    .ecosystem h3 { color: #fff; }
+    .ecosystem > p { color: #dbe8e6; }
+    .eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .8rem; margin-top: 1rem; }
+    .eco-card { border: 1px solid #35535b; border-radius: 10px; padding: 1rem; background: #102b37; }
+    .eco-card h4 { color: #fff; margin: .5rem 0 .35rem; font-size: 1rem; }
+    .eco-card p { color: #c5d9d6; font-size: .84rem; }
+    .eco-card .pill { display: inline-block; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; padding: .2rem .5rem; border-radius: 99px; background: #1d4a52; color: #9fe7d7; }
+    .eco-card .btn { width: 100%; margin-top: .7rem; text-align: center; }
+    .eco-card .btn.secondary { background: transparent; color: #fff; border-color: #55757d; }
     .private-lane { margin-top: 1.4rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfc; }
     .private-lane .eyebrow { color: var(--accent); }
     .private-lane label { display: block; font-weight: 700; margin: .85rem 0 .35rem; font-size: .9rem; }
@@ -79,9 +97,9 @@
   <main id="main">
     <section class="section legal">
       <div class="wrap narrow">
-        <p class="eyebrow">Free · Interactive · No signup required</p>
+        <p class="eyebrow">Free · Interactive · Name on every report</p>
         <h1>Find the hidden system costing you time, money or peace.</h1>
-        <p class="lead">Six quick questions. A plain-English audit report you can download instantly. No printing, no PDF hunt, no credit card.</p>
+        <p class="lead">Six quick questions, then add your name, email and WhatsApp to unlock a SystemsGabochie-branded PDF report built from your answers. No printing, no credit card.</p>
 
         <div id="audit-app" class="audit-shell">
           <div id="audit-quiz">
@@ -102,48 +120,117 @@
           </div>
 
           <div id="audit-result" hidden>
-            <p class="eyebrow">Your instant snapshot</p>
-            <h2>This is the loop you are fighting.</h2>
-            <div class="score-row">
-              <div class="score-badge" id="score-badge">0</div>
-              <div class="score-copy">
-                <strong id="score-label"></strong>
-                <small id="score-note"></small>
-                <div class="score-track" aria-hidden="true"><span id="score-fill"></span></div>
-              </div>
-            </div>
-            <div id="audit-summary" class="answer-grid"></div>
-            <h3>Your one move for the next 7 days</h3>
-            <p id="audit-action"></p>
-            <ol id="audit-plan"></ol>
-            <p class="fineprint">This is a self-report snapshot, not a professional diagnosis. It shows where to look first, not a verdict about you or your organisation.</p>
-            <p><button id="download-basic" type="button" class="btn btn-primary">Download my audit report</button></p>
+            <p class="eyebrow">Your report is ready to build</p>
+            <h2>Add your details to reveal it.</h2>
+            <p class="lead" style="font-size:1rem">Your answers are scored. Give us the name for the cover, an email for the follow-up, and a phone or WhatsApp number for direct contact. Nothing is shown until the PDF is generated.</p>
 
-            <div class="bump">
+            <div id="audit-preview" hidden>
+              <p class="eyebrow">Your instant snapshot</p>
+              <h2>This is the loop you are fighting.</h2>
+              <div class="score-row">
+                <div class="score-badge" id="score-badge">0</div>
+                <div class="score-copy">
+                  <strong id="score-label"></strong>
+                  <small id="score-note"></small>
+                  <div class="score-track" aria-hidden="true"><span id="score-fill"></span></div>
+                </div>
+              </div>
+              <div id="audit-summary" class="answer-grid"></div>
+              <h3>Your one move for the next 7 days</h3>
+              <p id="audit-action"></p>
+              <ol id="audit-plan"></ol>
+              <p class="fineprint">This is a self-report snapshot, not a professional diagnosis. It shows where to look first, not a verdict about you or your organisation.</p>
+            </div>
+
+            <div class="report-gate" id="report-gate">
+              <p class="eyebrow">Get your branded PDF</p>
+              <h3>Who should we put on the report?</h3>
+              <p>Add your contact details to generate the PDF. It is built from your answers, headed with your name and the SystemsGabochie brand, and sent to the follow-up sequence you can unsubscribe from anytime.</p>
+              <form id="report-gate-form" novalidate>
+                <label for="gate-name">Full name</label>
+                <input id="gate-name" name="name" type="text" autocomplete="name" required placeholder="Your name">
+
+                <label for="gate-email">Email address</label>
+                <input id="gate-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+
+                <label for="gate-phone">Phone / WhatsApp</label>
+                <input id="gate-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+233 ...">
+                <input type="hidden" name="website" value="">
+
+                <button id="gate-btn" class="btn btn-primary" type="submit">Create my PDF audit report</button>
+                <p id="gate-status" class="form-status" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+
+            <div class="pdf-wrap" id="pdf-wrap" hidden>
+              <strong id="pdf-ready-name"></strong>
+              <p class="muted" style="font-size:.82rem">Your report is ready as a branded PDF. Keep it, share it with the person who owns the loop, and use the seven-day test.</p>
+              <button id="download-pdf" type="button" class="btn btn-primary">Download my PDF audit report</button>
+            </div>
+
+            <div class="bump" id="full-audit-bump" hidden>
               <p class="eyebrow">Optional · For people who want the whole map</p>
               <h3>Unlock the full audit + solutions playbook</h3>
-              <p>The free report gives you the snapshot. The expanded playbook adds your full answer map, three solution paths, a day-by-day 7-day plan, and the exact part of <em>Systems Consciousness 101</em> to read next. It unlocks here immediately; we will also send a short follow-up sequence.</p>
-              <form id="full-audit-form" novalidate>
-                <label for="full-audit-email">Email address</label>
-                <input id="full-audit-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-                <input type="hidden" name="website" value="">
-                <button id="full-audit-btn" class="btn btn-primary" type="submit">Unlock full playbook</button>
-                <p id="full-audit-status" class="form-status" role="status" aria-live="polite"></p>
-              </form>
+              <p>The PDF gives you the snapshot. The expanded playbook adds your full answer map, three solution paths, a day-by-day 7-day plan, and the exact part of <em>Systems Consciousness 101</em> to read next. Your contact details are already saved from the report step.</p>
+              <button id="full-audit-btn" class="btn btn-primary" type="button">Unlock full playbook</button>
+              <p id="full-audit-status" class="form-status" role="status" aria-live="polite"></p>
               <p id="full-download-wrap" hidden><button id="download-full" type="button" class="btn btn-primary">Download the full playbook</button></p>
               <p class="fineprint">No spam. An instant download plus a short practical sequence. Unsubscribe anytime.</p>
             </div>
 
-            <div class="private-lane" id="private-lane">
+            <div class="ecosystem" id="ecosystem" hidden>
+              <p class="eyebrow">The SystemsGabochie ecosystem</p>
+              <h3>Your report is the start. Here is where you go next.</h3>
+              <p>Do not buy everything. Pick the next honest step: learn the method, get the templates, or bring in help when the loop is bigger than you are.</p>
+              <div class="eco-grid">
+                <article class="eco-card">
+                  <span class="pill">Available now</span>
+                  <h4>Systems Consciousness 101</h4>
+                  <p>The complete field guide and printable Field Kit. Presale price ends Dec 7.</p>
+                  <p class="mono"><span class="js-price" data-usd="47">$47</span> early bird</p>
+                  <a class="btn btn-primary selar-cta" data-placement="free-audit-ecosystem" href="https://selar.com/525zm7235j">Buy the book →</a>
+                </article>
+                <article class="eco-card">
+                  <span class="pill">Application</span>
+                  <h4>Private Systems Audit</h4>
+                  <p>A scoped review when several people, real money or recurring conflict is involved. Fee follows the call.</p>
+                  <button type="button" class="btn secondary" data-jump-private="Private client / household">Apply for scoping →</button>
+                </article>
+                <article class="eco-card">
+                  <span class="pill">Application</span>
+                  <h4>Business Systems Audit</h4>
+                  <p>For the founder-bottleneck loop: owners, hand-offs, cash collection and repeatable delivery.</p>
+                  <button type="button" class="btn secondary" data-jump-private="Business owner / operator">Apply for a business audit →</button>
+                </article>
+                <article class="eco-card">
+                  <span class="pill">Next / interest</span>
+                  <h4>Blueprint Template Pack</h4>
+                  <p>Planned SOP, checklist and review templates for people who want to document without starting from blank.</p>
+                  <a class="btn secondary" href="mailto:sys@gabochie.com?subject=Blueprint%20Template%20Pack%20interest">Tell me when it is ready →</a>
+                </article>
+                <article class="eco-card">
+                  <span class="pill">Next / interest</span>
+                  <h4>Upgrade Sprint &amp; Licence</h4>
+                  <p>Planned done-with-you implementation and facilitator licensing after audits prove demand.</p>
+                  <a class="btn secondary" href="mailto:sys@gabochie.com?subject=SystemsGabochie%20upgrade%20sprint%20interest">Register interest →</a>
+                </article>
+              </div>
+              <p class="fineprint" style="color:#bcd4d0">No order bump at Selar checkout. Planned solutions are not sold here until scope and delivery are real.</p>
+            </div>
+
+            <div class="private-lane" id="private-lane" hidden>
               <p class="eyebrow">Private lane · by application</p>
               <h3>When the playbook is not enough</h3>
               <p>If the loop touches several people, money you cannot afford to lose, or a household or company that cannot run on memory, apply for a private systems audit. I take a small number of scoping calls and will tell you honestly whether this is the right next step.</p>
               <form id="private-audit-form" novalidate>
                 <label for="private-name">Your name</label>
-                <input id="private-name" name="name" type="text" autocomplete="name" placeholder="Optional">
+                <input id="private-name" name="name" type="text" autocomplete="name" required placeholder="Your name">
 
                 <label for="private-email">Email address</label>
                 <input id="private-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+
+                <label for="private-phone">Phone / WhatsApp</label>
+                <input id="private-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+233 ...">
 
                 <label for="private-segment">Which best describes you?</label>
                 <select id="private-segment" name="segment" required>
@@ -172,7 +259,7 @@
               <p class="fineprint">Application only. No price is quoted here; scope and fee follow a short scoping call. No order bump at Selar checkout.</p>
             </div>
 
-            <p class="mid-cta-wrap">Want the complete field guide? <a class="btn btn-primary selar-cta" data-placement="free-audit-result" href="https://selar.com/525zm7235j">Get the book — <span class="js-price" data-usd="47">$47</span> early bird</a></p>
+            <p class="mid-cta-wrap" id="quick-buy" hidden>Ready to act? <a class="btn btn-primary selar-cta" data-placement="free-audit-result" href="https://selar.com/525zm7235j">Buy the book — <span class="js-price" data-usd="47">$47</span> early bird</a> <button type="button" class="btn audit-ghost" data-jump-private="Business owner / operator">Apply for an audit</button></p>
             <p><button id="audit-restart" type="button" class="btn audit-ghost">Start again</button></p>
           </div>
         </div>
@@ -268,6 +355,8 @@
     var answers = new Array(QUESTIONS.length).fill(null);
     var step = 0;
     var lastResult = null;
+    var gateContact = null;
+    var pdfBlob = null;
 
     var quiz = document.getElementById("audit-quiz");
     var result = document.getElementById("audit-result");
@@ -393,6 +482,21 @@
       lastResult = data;
       quiz.hidden = true;
       result.hidden = false;
+      gateContact = null;
+      pdfBlob = null;
+      document.getElementById("audit-preview").hidden = true;
+      document.getElementById("report-gate").hidden = false;
+      document.getElementById("pdf-wrap").hidden = true;
+      document.getElementById("full-audit-bump").hidden = true;
+      document.getElementById("ecosystem").hidden = true;
+      document.getElementById("private-lane").hidden = true;
+      document.getElementById("quick-buy").hidden = true;
+      document.getElementById("full-download-wrap").hidden = true;
+      document.getElementById("report-gate-form").reset();
+      document.getElementById("report-gate-form").hidden = false;
+      var gateStatus = document.getElementById("gate-status");
+      gateStatus.textContent = "";
+      gateStatus.className = "form-status";
       document.getElementById("score-badge").textContent = String(data.score);
       document.getElementById("score-label").textContent = data.label + " · " + data.move;
       document.getElementById("score-note").textContent = data.note;
@@ -494,8 +598,7 @@
       ].join("\n");
     }
 
-    function download(name, text) {
-      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    function downloadBlob(name, blob) {
       var url = URL.createObjectURL(blob);
       var link = document.createElement("a");
       link.href = url;
@@ -504,6 +607,176 @@
       link.click();
       link.remove();
       window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function download(name, text) {
+      downloadBlob(name, new Blob([text], { type: "text/plain;charset=utf-8" }));
+    }
+
+    function pdfText(value) {
+      return String(value || "")
+        .replace(/→/g, "->").replace(/←/g, "<-")
+        .replace(/–/g, "-").replace(/—/g, "-")
+        .replace(/·/g, "|").replace(/[’']/g, "'")
+        .replace(/[“”]/g, "\"")
+        .replace(/[^\x20-\x7E]/g, "");
+    }
+
+    function pdfEscape(value) {
+      return pdfText(value).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    }
+
+    function pdfLine(x, y, size, font, color, text) {
+      return color + " rg BT /" + font + " " + size + " Tf " + x + " " + y + " Td (" + pdfEscape(text) + ") Tj ET";
+    }
+
+    function wrapPdf(text, maxChars) {
+      var words = pdfText(text).split(/\s+/).filter(Boolean);
+      var lines = [];
+      var current = "";
+      words.forEach(function (word) {
+        if (word.length > maxChars) {
+          if (current) { lines.push(current); current = ""; }
+          for (var i = 0; i < word.length; i += maxChars) {
+            var chunk = word.slice(i, i + maxChars);
+            if (i + maxChars < word.length) lines.push(chunk); else current = chunk;
+          }
+          return;
+        }
+        var test = current ? current + " " + word : word;
+        if (test.length > maxChars) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      });
+      if (current) lines.push(current);
+      return lines.length ? lines : [""];
+    }
+
+    function buildPdf(data, person) {
+      var INK = "0.08 0.13 0.16";
+      var TEAL = "0.02 0.39 0.34";
+      var MUTED = "0.36 0.43 0.45";
+      var WHITE = "1 1 1";
+      var NAVY = "0.043 0.122 0.165";
+      var styles = {
+        title: { font: "F2", size: 20, color: TEAL, leading: 24 },
+        heading: { font: "F2", size: 12, color: INK, leading: 17 },
+        body: { font: "F1", size: 10, color: INK, leading: 14 },
+        small: { font: "F1", size: 9, color: MUTED, leading: 12 },
+        spacer: { font: "F1", size: 9, color: WHITE, leading: 9 }
+      };
+      var lines = [];
+      function add(text, styleName, maxChars) {
+        var style = styles[styleName] || styles.body;
+        var wrapped = styleName === "spacer" ? [""] : wrapPdf(text, maxChars || 88);
+        wrapped.forEach(function (line) {
+          lines.push({
+            text: line,
+            font: style.font,
+            size: style.size,
+            color: style.color,
+            leading: style.leading
+          });
+        });
+      }
+
+      add("SYSTEMS AUDIT REPORT", "title");
+      add("Prepared for: " + person.name, "heading");
+      add("Generated: " + new Date().toISOString() + " | Report: systems.gabochie.com/free-audit", "small", 96);
+      add("score", "spacer");
+
+      add("YOUR SNAPSHOT", "heading");
+      add("Friction score: " + data.score + "/100 - " + data.label + " / " + data.move, "body");
+      add("Area: " + data.dimension, "body");
+      add("Real cost: " + data.cost, "body");
+      add("Outcome predictability: " + data.predictability, "body");
+      add("Main bottleneck: " + data.bottleneck, "body");
+      add("Primary leak: " + data.leak, "body");
+      add("score", "spacer");
+
+      add("YOUR ANSWERS", "heading");
+      data.chosen.forEach(function (item, index) {
+        add((index + 1) + ". " + item.question + " - " + item.answer, "body", 92);
+      });
+      add("score", "spacer");
+
+      add("YOUR ONE MOVE FOR THE NEXT 7 DAYS", "heading");
+      add(data.action, "body", 92);
+      add("score", "spacer");
+
+      add("THE 7-DAY TEST", "heading");
+      data.plan.forEach(function (item) { add(item, "body", 92); });
+      add("score", "spacer");
+
+      add("NEXT STEPS IN THE SYSTEMSGABOCHIE ECOSYSTEM", "heading");
+      add("1. Systems Consciousness 101 - available now, $47 early bird until Dec 7 2026: https://selar.com/525zm7235j", "body", 92);
+      add("2. Private Systems Audit - application only; scope and fee follow a short scoping call.", "body", 92);
+      add("3. Blueprint Template Pack and Upgrade Sprint - planned; register interest at sys@gabochie.com.", "body", 92);
+      add("score", "spacer");
+
+      add("This is a self-report snapshot, not a professional diagnosis. It shows where to look first, not a verdict about you or your organisation.", "small", 96);
+      add("SystemsGabochie is an independent project by Gideon Abochie, Systems Designer | Architect | Consultant.", "small", 96);
+
+      var pages = [[]];
+      var y = 758;
+      lines.forEach(function (line) {
+        if (y - line.leading < 58) {
+          pages.push([]);
+          y = 758;
+        }
+        pages[pages.length - 1].push(pdfLine(56, y, line.size, line.font, line.color, line.text));
+        y -= line.leading;
+      });
+
+      pages.forEach(function (page, index) {
+        var decorated = [];
+        decorated.push(NAVY + " rg 0 790 595 52 re f");
+        decorated.push(pdfLine(56, 811, 17, "F2", WHITE, "SYSTEMSGABOCHIE"));
+        decorated.push(pdfLine(56, 796, 9, "F1", WHITE, "Independent systems project | Gideon Abochie"));
+        decorated.push(pdfLine(448, 811, 10, "F2", WHITE, "AUDIT REPORT"));
+        decorated.push(pdfLine(448, 796, 9, "F1", WHITE, "Page " + (index + 1) + " of " + pages.length));
+        decorated = decorated.concat(page);
+        decorated.push(NAVY + " rg 0 0 595 34 re f");
+        decorated.push(pdfLine(56, 13, 8, "F1", WHITE, "Prepared for " + person.name + " | sys.gabochie.com"));
+        decorated.push(pdfLine(470, 13, 8, "F1", WHITE, "(c) 2026"));
+        pages[index] = decorated;
+      });
+
+      var objects = [];
+      objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+      var kids = pages.map(function (_, index) { return (6 + index * 2) + " 0 R"; }).join(" ");
+      objects[2] = "<< /Type /Pages /Kids [" + kids + "] /Count " + pages.length + " >>";
+      objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+      objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+      objects[5] = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>";
+      pages.forEach(function (page, index) {
+        var pageId = 6 + index * 2;
+        var contentId = pageId + 1;
+        objects[pageId] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents " + contentId + " 0 R >>";
+        var stream = page.join("\n");
+        objects[contentId] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+      });
+
+      var pdf = "%PDF-1.4\n";
+      var offsets = [0];
+      for (var i = 1; i < objects.length; i += 1) {
+        offsets[i] = pdf.length;
+        pdf += i + " 0 obj\n" + objects[i] + "\nendobj\n";
+      }
+      var xref = pdf.length;
+      pdf += "xref\n0 " + objects.length + "\n0000000000 65535 f \n";
+      for (var j = 1; j < objects.length; j += 1) {
+        pdf += String(offsets[j]).padStart(10, "0") + " 00000 n \n";
+      }
+      pdf += "trailer\n<< /Size " + objects.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+      return new Blob([pdf], { type: "application/pdf" });
+    }
+
+    function nameSlug(name) {
+      return pdfText(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "reader";
     }
 
     nextBtn.addEventListener("click", function () {
@@ -522,8 +795,89 @@
       }
     });
 
-    document.getElementById("download-basic").addEventListener("click", function () {
-      if (lastResult) download("systems-gabochie-audit.txt", basicReport(lastResult));
+    var gateForm = document.getElementById("report-gate-form");
+    gateForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!lastResult) return;
+
+      var status = document.getElementById("gate-status");
+      var button = document.getElementById("gate-btn");
+      var name = gateForm.elements.name.value.trim();
+      var email = gateForm.elements.email.value.trim();
+      var phone = gateForm.elements.phone.value.trim();
+
+      if (name.length < 2) {
+        status.textContent = "Please enter the name you want on the report.";
+        status.className = "form-status err";
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.textContent = "Please enter a valid email address.";
+        status.className = "form-status err";
+        return;
+      }
+      if (phone.replace(/\D/g, "").length < 7) {
+        status.textContent = "Please enter a phone or WhatsApp number we can reach you on.";
+        status.className = "form-status err";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Creating your branded PDF and saving your details…";
+      status.className = "form-status";
+
+      gateContact = { name: name, email: email, phone: phone };
+      pdfBlob = buildPdf(lastResult, gateContact);
+
+      var saved = true;
+      try {
+        var response = await fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: email,
+            source: "interactive-audit-pdf",
+            website: gateForm.elements.website.value,
+            name: name,
+            phone: phone,
+            score: lastResult.score,
+            profile: lastResult.dimension,
+            leak: lastResult.leak,
+            bottleneck: lastResult.bottleneck,
+            move: lastResult.move,
+            reportUrl: reportUrl(),
+            answers: lastResult.chosen,
+            utm: getUtm()
+          })
+        });
+        var body = await response.json().catch(function () { return {}; });
+        if (!response.ok) throw new Error(body.error || "Could not save details.");
+      } catch (error) {
+        saved = false;
+      }
+
+      document.getElementById("pdf-ready-name").textContent = name + ", your PDF is ready.";
+      document.getElementById("audit-preview").hidden = false;
+      document.getElementById("pdf-wrap").hidden = false;
+      document.getElementById("full-audit-bump").hidden = false;
+      document.getElementById("ecosystem").hidden = false;
+      document.getElementById("private-lane").hidden = false;
+      document.getElementById("quick-buy").hidden = false;
+      gateForm.hidden = true;
+      status.className = saved ? "form-status ok" : "form-status err";
+      status.textContent = saved
+        ? "Saved. Your PDF is ready below and a short follow-up series is on its way."
+        : "PDF ready below. We could not save your details for follow-up right now — email sys@gabochie.com or retry later.";
+
+      var privateForm = document.getElementById("private-audit-form");
+      if (!privateForm.elements.name.value) privateForm.elements.name.value = name;
+      if (!privateForm.elements.email.value) privateForm.elements.email.value = email;
+      if (!privateForm.elements.phone.value) privateForm.elements.phone.value = phone;
+      button.disabled = false;
+    });
+
+    document.getElementById("download-pdf").addEventListener("click", function () {
+      if (pdfBlob) downloadBlob("systems-gabochie-audit-" + nameSlug(gateContact ? gateContact.name : "reader") + ".pdf", pdfBlob);
     });
 
     document.getElementById("download-full").addEventListener("click", function () {
@@ -534,11 +888,9 @@
       answers = new Array(QUESTIONS.length).fill(null);
       step = 0;
       lastResult = null;
+      gateContact = null;
+      pdfBlob = null;
       document.getElementById("full-download-wrap").hidden = true;
-      var form = document.getElementById("full-audit-form");
-      if (form) form.reset();
-      var status = document.getElementById("full-audit-status");
-      if (status) { status.textContent = ""; status.className = "form-status"; }
       var privateForm = document.getElementById("private-audit-form");
       if (privateForm) privateForm.reset();
       var privateStatus = document.getElementById("private-audit-status");
@@ -547,18 +899,10 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    var fullForm = document.getElementById("full-audit-form");
-    fullForm.addEventListener("submit", async function (event) {
-      event.preventDefault();
+    document.getElementById("full-audit-btn").addEventListener("click", async function () {
+      if (!gateContact || !lastResult) return;
       var status = document.getElementById("full-audit-status");
       var button = document.getElementById("full-audit-btn");
-      var email = fullForm.elements.email.value.trim();
-
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        status.textContent = "Please enter a valid email address.";
-        status.className = "form-status err";
-        return;
-      }
 
       button.disabled = true;
       status.textContent = "Unlocking your playbook…";
@@ -569,31 +913,41 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email: email,
+            email: gateContact.email,
             source: "interactive-audit-full",
-            website: fullForm.elements.website.value,
-            score: lastResult ? lastResult.score : 0,
-            profile: lastResult ? lastResult.dimension : "",
-            leak: lastResult ? lastResult.leak : "",
-            bottleneck: lastResult ? lastResult.bottleneck : "",
-            move: lastResult ? lastResult.move : "",
+            name: gateContact.name,
+            phone: gateContact.phone,
+            score: lastResult.score,
+            profile: lastResult.dimension,
+            leak: lastResult.leak,
+            bottleneck: lastResult.bottleneck,
+            move: lastResult.move,
             reportUrl: reportUrl(),
-            answers: lastResult ? lastResult.chosen : [],
+            answers: lastResult.chosen,
             utm: getUtm()
           })
         });
         var body = await response.json().catch(function () { return {}; });
-        if (!response.ok) throw new Error(body.error || "Could not unlock the playbook. Please try again.");
+        if (!response.ok) throw new Error(body.error || "Could not unlock the playbook.");
         document.getElementById("full-download-wrap").hidden = false;
         status.textContent = "Done. Your full playbook is unlocked below — and a short follow-up series is on its way.";
         status.className = "form-status ok";
       } catch (error) {
         document.getElementById("full-download-wrap").hidden = false;
-        status.textContent = "Your playbook is unlocked below. We could not save your email for follow-up right now — email sys@gabochie.com if you want the sequence.";
+        status.textContent = "Your playbook is unlocked below. We could not save the unlock for follow-up right now — email sys@gabochie.com if you want the sequence.";
         status.className = "form-status err";
       } finally {
         button.disabled = false;
       }
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-jump-private]"), function (jump) {
+      jump.addEventListener("click", function () {
+        var privateForm = document.getElementById("private-audit-form");
+        privateForm.elements.segment.value = jump.getAttribute("data-jump-private");
+        document.getElementById("private-lane").hidden = false;
+        privateForm.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
     });
 
     var privateForm = document.getElementById("private-audit-form");
@@ -603,12 +957,23 @@
       var button = document.getElementById("private-audit-btn");
       var name = privateForm.elements.name.value.trim();
       var email = privateForm.elements.email.value.trim();
+      var phone = privateForm.elements.phone.value.trim();
       var segment = privateForm.elements.segment.value.trim();
       var urgency = privateForm.elements.urgency.value.trim();
       var notes = privateForm.elements.notes.value.trim();
 
+      if (name.length < 2) {
+        status.textContent = "Please enter your name.";
+        status.className = "form-status err";
+        return;
+      }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         status.textContent = "Please enter a valid email address.";
+        status.className = "form-status err";
+        return;
+      }
+      if (phone.replace(/\D/g, "").length < 7) {
+        status.textContent = "Please enter a phone or WhatsApp number.";
         status.className = "form-status err";
         return;
       }
@@ -636,6 +1001,7 @@
             source: "private-audit-application",
             website: privateForm.elements.website.value,
             name: name,
+            phone: phone,
             segment: segment,
             urgency: urgency,
             notes: notes,
@@ -653,7 +1019,7 @@
         if (!response.ok) throw new Error(body.error || "Could not send the application. Please try again.");
         status.textContent = "Application received. Watch sys@gabochie.com for a short scoping note — no fee is quoted until scope is clear.";
         status.className = "form-status ok";
-        privateForm.reset();
+        privateForm.elements.notes.value = "";
       } catch (error) {
         status.textContent = "We could not send your application right now. Email sys@gabochie.com with the word PRIVATE and your five-line loop.";
         status.className = "form-status err";
