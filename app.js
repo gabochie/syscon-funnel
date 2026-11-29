@@ -156,11 +156,21 @@
   /* ---------- Read aloud ---------- */
 
   function setupReadAloud() {
-    var button = document.getElementById("listen-btn");
-    if (!button) return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll(".listen-btn"));
+    if (!buttons.length) return;
+
+    function paint(speaking) {
+      buttons.forEach(function (button) {
+        var label = button.querySelector(".listen-label");
+        if (label) label.textContent = speaking ? "Stop" : "Listen";
+        else button.textContent = speaking ? "■ Stop" : "▶ Listen";
+        button.setAttribute("aria-pressed", speaking ? "true" : "false");
+        button.classList.toggle("is-playing", speaking);
+      });
+    }
 
     if (!("speechSynthesis" in window)) {
-      button.hidden = true;
+      buttons.forEach(function (button) { button.hidden = true; });
       return;
     }
 
@@ -169,9 +179,7 @@
     function stop() {
       window.speechSynthesis.cancel();
       speaking = false;
-      button.textContent = "▶ Listen";
-      button.setAttribute("aria-pressed", "false");
-      button.classList.remove("is-playing");
+      paint(false);
     }
 
     function speak() {
@@ -191,9 +199,7 @@
       if (!queue.length) return;
 
       speaking = true;
-      button.textContent = "■ Stop";
-      button.setAttribute("aria-pressed", "true");
-      button.classList.add("is-playing");
+      paint(true);
 
       queue.forEach(function (text, index) {
         var utterance = new SpeechSynthesisUtterance(text);
@@ -207,9 +213,11 @@
       });
     }
 
-    button.addEventListener("click", function () {
-      if (speaking) stop();
-      else speak();
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (speaking) stop();
+        else speak();
+      });
     });
 
     window.addEventListener("pagehide", stop);
@@ -323,6 +331,40 @@
 
   /* ---------- PWA ---------- */
 
+  var SVG_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg>';
+  var SVG_AUDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>';
+  var SVG_LISTEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  var SVG_BUY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+
+  function setupBottomBar() {
+    if (document.querySelector(".bottom-bar")) return;
+
+    var nav = document.createElement("nav");
+    nav.className = "bottom-bar";
+    nav.setAttribute("aria-label", "App menu");
+    nav.innerHTML =
+      "<ul>" +
+        '<li><a class="bottom-item" href="/">' + SVG_HOME + "<span>Book</span></a></li>" +
+        '<li><a class="bottom-item" href="/free-audit">' + SVG_AUDIT + "<span>Free Audit</span></a></li>" +
+        '<li><button type="button" class="bottom-item listen-btn" aria-pressed="false">' + SVG_LISTEN + '<span class="listen-label">Listen</span></button></li>' +
+        '<li><a class="bottom-item bottom-buy selar-cta" data-placement="bottom-bar" href="' + SELAR_URL + '">' + SVG_BUY + '<span class="bottom-price js-price" data-usd="47">$47</span></a></li>' +
+      "</ul>";
+
+    document.body.appendChild(nav);
+
+    var path = window.location.pathname.replace(/\.html$/, "");
+    var active = path === "/free-audit"
+      ? nav.querySelector('a[href="/free-audit"]')
+      : path === "/" || path === "/index"
+        ? nav.querySelector('a[href="/"]')
+        : null;
+
+    if (active) {
+      active.classList.add("is-active");
+      active.setAttribute("aria-current", "page");
+    }
+  }
+
   function registerServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
     window.addEventListener("load", function () {
@@ -332,6 +374,7 @@
     });
   }
 
+  setupBottomBar();
   loadCurrency();
   renderPrices();
   setupCurrencyToggle();

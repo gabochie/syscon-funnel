@@ -86,6 +86,9 @@ If Selar cannot post webhooks, the thank-you-page fallback form posts `mode: man
 ## 4. PWA and interaction notes
 
 - Installable: manifest + 192/512/maskable icons + service worker. Offline shell is cached.
+- Persistent **bottom bar menu** on mobile and in standalone mode: Book, Free Audit, Listen, Buy. Shared `app.js` injects it on every page; the Listen item controls the same speech engine as the header button, and the Buy item carries UTMs and the live price.
+- Manifest shortcuts: Book, Free Audit, and Buy.
+- Shared `styles.css` / `app.js` are referenced as `?v=4`. Bump that query and the service-worker `CACHE` version together whenever either file changes, so returning visitors get the new code on the first load.
 - **Read aloud** uses the browser's built-in speech synthesis — no third-party script, no data sent anywhere.
 - **Currency toggle** is display-only, open, and dependency-free. It tries the free public endpoint `https://open.er-api.com/v6/latest/USD` and falls back to a documented static rate of 15 GHS/USD if offline. Selar always charges $47 USD. The FAQ says so.
 - **Countdown** targets `2026-12-07T23:59:59Z`. When it expires it says “Early-bird pricing has ended” — change the Selar price and the site labels manually (see `PRELAUNCH_TASKS.md`, items C7/C8).
