@@ -64,10 +64,10 @@ Everything in this list cannot be automated from the repo because it needs dashb
 | D1 | Ebook + Field Kit finished and uploaded to a deliverable URL | — | ⬜ Due Jan 15, 2027 |
 | D2 | `LEAD_MAGNET.md` worksheet published at `/free-audit` | — | ✅ Done |
 | D3 | Refund policy live at `/refund`, 14 days from delivery | — | ✅ Done |
-| D4 | Privacy / Terms / Cookies links point to gabochie.com | — | ✅ Done |
+| D4 | Neutral legal/contact wording confirmed — no corporate legal links | — | ⬜ Add neutral privacy/terms pages only if required |
 | D5 | Presale disclosed clearly (book in progress, digital only) | — | ✅ On sales page, FAQ, refund page, emails |
 | D6 | Add real testimonials **only when you have them** — do not invent any | — | ⬜ Post-launch |
-| D7 | Confirm Gabochie Corp legal name and imprint wording with you | — | ⬜ Footer currently says “SystemsGabochie is an imprint of Gabochie Corp.” |
+| D7 | Keep footer independent: Gideon Abochie, Systems Designer · Architect · Consultant | — | ✅ Done |
 
 ---
 

@@ -16,7 +16,7 @@ Zero-build static site on Cloudflare Pages, with two Pages Functions for email c
 | `thank-you.html` | Post-payment confirmation + buyer email fallback |
 | `refund.html` | 14-days-from-delivery refund policy |
 | `free-audit.html` | **Lead magnet** — printable 5-Minute Systems Audit |
-| `styles.css` | Gabochie-matched design, PWA/mobile styles |
+| `styles.css` | SystemsGabochie design, PWA/mobile styles |
 | `app.js` | UTMs, USD/GHS toggle, countdown, read aloud, both forms, service worker |
 | `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` | Installable PWA |
 | `functions/api/selar-webhook.ts` | Verified Selar webhook → Brevo buyer contact + `presale_purchase` |
@@ -27,7 +27,7 @@ Zero-build static site on Cloudflare Pages, with two Pages Functions for email c
 | `wrangler.jsonc` | Pages config and non-secret vars |
 | `.dev.vars.example` | Secret names only |
 
-Title everywhere is **SystemsGabochie**, not “Gabochie Books”. Gabochie Books / Gabochie Corp remains the legal imprint in the footer.
+Title and identity everywhere are **SystemsGabochie**, an independent project by **Gideon Abochie — Systems Designer · Architect · Consultant**. There is no corporate imprint or parent-company link in the footer.
 
 Cover source: `../covers/Systems Consciousness 101 Book Cover.png` (portrait, 1024×1536), optimized to `assets/cover.webp` by `tools/convert_cover.py`.
 
@@ -55,7 +55,7 @@ Local dev: copy `.dev.vars.example` to `.dev.vars`, fill values, never commit it
 
 ## 2. Brevo email
 
-Sender `Gabochie Books` / `hello@gabochie.com`. Reply-to `sys@gabochie.com` — **this inbox must exist and be tested before go-live**.
+Sender `SystemsGabochie · Gideon Abochie` / `hello@gabochie.com`. Reply-to `sys@gabochie.com` — **this inbox must exist and be tested before go-live**.
 
 No automation exists inside Brevo yet. Build the two automations from `BREVO_EMAIL_SEQUENCE.md`:
 

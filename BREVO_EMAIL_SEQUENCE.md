@@ -11,7 +11,7 @@ Two audiences, two automations. Do not mix them.
 | **SC101 — Free Audit Nurture** | `lead_magnet_request` event or list `BREVO_LEAD_LIST_ID` | Turn a free worksheet user into a $47 presale buyer |
 | **SC101 — Presale Buyer** | `presale_purchase` event or list `BREVO_LIST_ID` | Deliver, keep trust high, and protect against refunds |
 
-Sender for both: **Gabochie Books** · `hello@gabochie.com`
+Sender for both: **SystemsGabochie · Gideon Abochie** · `hello@gabochie.com`
 Reply-to for both: `sys@gabochie.com`
 
 ---
@@ -35,7 +35,7 @@ Add every contact to the lead list on `lead_magnet_request`. Emails go out at th
 >
 > Over the next few days I will show you the four steps behind that worksheet.
 >
-> — Gideon Abochie, SystemsGabochie
+> — Gideon Abochie, Systems Designer · Architect · Consultant
 >
 > P.S. Reply to this email if the worksheet surfaces something surprising. I read them.
 
@@ -139,7 +139,7 @@ Trigger: `presale_purchase`.
 >
 > Nothing is needed from you right now. **[Read the refund policy](https://sys.gabochie.com/refund)** if you want the details.
 >
-> — Gideon Abochie, SystemsGabochie
+> — Gideon Abochie, Systems Designer · Architect · Consultant
 
 CTA: `https://sys.gabochie.com/refund`
 

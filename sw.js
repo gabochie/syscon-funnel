@@ -1,6 +1,6 @@
 /* SystemsGabochie service worker — static-first, network-first navigation. */
 
-const CACHE = "sysgabochie-v4";
+const CACHE = "sysgabochie-v5";
 
 const PRECACHE = [
   "/",
