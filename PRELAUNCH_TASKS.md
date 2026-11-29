@@ -33,12 +33,14 @@ Everything in this list cannot be automated from the repo because it needs dashb
 | B2 | Confirm `hello@gabochie.com` sender is authenticated in Brevo | — | ⬜ Per brief it is; verify in dashboard |
 | B3 | Create lead list **SC101 — Free Audit Leads** and paste numeric ID into `BREVO_LEAD_LIST_ID` | — | ⬜ |
 | B4 | Create buyer list **SC101 — Presale Buyers** and paste numeric ID into `BREVO_LIST_ID` | — | ⬜ |
-| B5 | Build automation **SC101 — Free Audit Nurture** from `BREVO_EMAIL_SEQUENCE.md` | — | ⬜ 5 emails |
-| B6 | Build automation **SC101 — Presale Buyer** from `BREVO_EMAIL_SEQUENCE.md` | — | ⬜ 6 emails |
-| B7 | Set reply-to `sys@gabochie.com` on both automations | — | ⬜ |
+| B5 | Build **SC101 — Interactive Audit Nurture** from `BREVO_EMAIL_SEQUENCE.md` | — | ⬜ 5 emails |
+| B5b | Build **SC101 — Full Audit Follow-up** from `BREVO_EMAIL_SEQUENCE.md` | — | ⬜ 4 emails, trigger `full_audit_request` |
+| B6 | Build **SC101 — Presale Buyer** from `BREVO_EMAIL_SEQUENCE.md` | — | ⬜ 6 emails |
+| B7 | Set reply-to `sys@gabochie.com` on all three automations | — | ⬜ |
 | B8 | Replace `DELIVERY_LINK_HERE` in buyer email 5 with the real download URL | — | ⬜ Before Jan 15 |
 | B9 | Send a test of every email to `sys@gabochie.com`, check inbox, links, and reply-to | — | ⬜ Do before T-1h |
 | B10 | Opt-in / consent wording matches Brevo list settings | — | ⬜ Forms say “no spam, unsubscribe anytime” |
+| B11 | Pre-create `AUDIT_*` contact attributes and confirm `AUDIT_REPORT_URL` reopens the report | — | ⬜ |
 
 ---
 
@@ -62,7 +64,7 @@ Everything in this list cannot be automated from the repo because it needs dashb
 | # | Task | Owner | Status |
 |---|---|---|---|
 | D1 | Ebook + Field Kit finished and uploaded to a deliverable URL | — | ⬜ Due Jan 15, 2027 |
-| D2 | `LEAD_MAGNET.md` worksheet published at `/free-audit` | — | ✅ Done |
+| D2 | Interactive 6-question audit + instant report + playbook unlock at `/free-audit` | — | ✅ Done |
 | D3 | Refund policy live at `/refund`, 14 days from delivery | — | ✅ Done |
 | D4 | Neutral legal/contact wording confirmed — no corporate legal links | — | ⬜ Add neutral privacy/terms pages only if required |
 | D5 | Presale disclosed clearly (book in progress, digital only) | — | ✅ On sales page, FAQ, refund page, emails |

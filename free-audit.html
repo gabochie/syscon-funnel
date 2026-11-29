@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>The 5-Minute Systems Audit — Free Worksheet</title>
-  <meta name="description" content="A free one-page worksheet to find one hidden system in your day and upgrade it in five minutes.">
+  <title>The 2-Minute Systems Audit — Interactive</title>
+  <meta name="description" content="Answer six quick questions and get a free plain-English systems audit report you can download instantly. No printing, no signup.">
   <meta name="theme-color" content="#0b1f2a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SystemsGabochie">
@@ -13,25 +13,50 @@
   <link rel="icon" href="/assets/icon-192.png" sizes="192x192">
   <link rel="stylesheet" href="/styles.css?v=4">
   <style>
-    .worksheet { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.2rem, 4vw, 2.4rem); margin: 1.5rem 0; }
-    .worksheet h2 { margin-top: 1.8rem; font-size: 1.4rem; }
-    .worksheet h2:first-child { margin-top: 0; }
-    .worksheet ol, .worksheet ul { padding-left: 1.3rem; }
-    .worksheet li { margin-bottom: 0.5rem; }
-    .audit-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 1rem; }
-    .audit-table th, .audit-table td { border: 1px solid var(--line); padding: 0.7rem; text-align: left; vertical-align: top; }
-    .audit-table th { background: #eef6f3; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
-    .write-line { border-bottom: 1px solid #9fb3b8; display: inline-block; min-width: 180px; height: 1.2em; }
-    .choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
-    .choice div { border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem; font-size: 0.9rem; }
-    .choice strong { display: block; color: var(--teal-dark); }
-    @media print {
-      .site-header, .site-footer, .sticky-cta, .listen-btn, .no-print { display: none !important; }
-      body { background: #fff; font-size: 12px; }
-      .wrap, .wrap.narrow { width: 100%; margin: 0; }
-      .section { padding: 0; border: 0; }
-      .worksheet { border: 0; padding: 0; }
-      a { color: #000; text-decoration: none; }
+    .audit-shell { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: clamp(1.2rem, 4vw, 2.2rem); margin: 1.6rem 0; }
+    .audit-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .55rem; }
+    .audit-top strong { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--teal-dark); }
+    .audit-top span { font-size: .82rem; color: var(--ink-soft); }
+    .progress-track { height: 7px; border-radius: 99px; background: #e8efee; overflow: hidden; margin-bottom: 1.5rem; }
+    .progress-track > span { display: block; height: 100%; width: 0; background: var(--teal); transition: width .25s ease; }
+    .audit-question h2 { font-size: clamp(1.35rem, 3.2vw, 1.8rem); margin-bottom: .35rem; }
+    .audit-question p { color: var(--ink-soft); font-size: .95rem; }
+    .audit-options { display: grid; gap: .7rem; margin: 1.25rem 0 1.5rem; }
+    .audit-option { width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: .9rem 1rem; font: inherit; cursor: pointer; display: grid; grid-template-columns: 22px 1fr; gap: .75rem; align-items: start; }
+    .audit-option:hover { border-color: var(--teal); }
+    .audit-option .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #a9bcbc; margin-top: 2px; }
+    .audit-option .opt-label { display: block; font-weight: 700; color: var(--ink); }
+    .audit-option .opt-detail { display: block; font-size: .84rem; color: var(--ink-soft); }
+    .audit-option[aria-checked="true"] { border-color: var(--teal); background: #f0faf7; box-shadow: inset 0 0 0 1px var(--teal); }
+    .audit-option[aria-checked="true"] .dot { border-color: var(--teal); background: var(--teal); box-shadow: inset 0 0 0 4px #fff; }
+    .audit-actions { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+    .audit-ghost { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+    .audit-ghost:disabled { opacity: .45; cursor: not-allowed; }
+    .score-row { display: flex; align-items: center; gap: 1rem; margin: 1.2rem 0; }
+    .score-badge { flex: 0 0 auto; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: #f0faf7; border: 1px solid var(--teal); color: var(--teal-dark); font-family: Georgia, serif; font-size: 1.7rem; font-weight: 700; }
+    .score-copy { flex: 1 1 220px; }
+    .score-copy strong { display: block; }
+    .score-copy small { color: var(--ink-soft); }
+    .score-track { height: 8px; border-radius: 99px; background: #e8efee; overflow: hidden; margin-top: .5rem; }
+    .score-track > span { display: block; height: 100%; background: var(--accent); width: 0; }
+    .answer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .7rem; margin: 1rem 0 1.6rem; }
+    .answer-card { border: 1px solid var(--line); border-radius: 9px; padding: .75rem .9rem; background: #fbfcfc; }
+    .answer-card small { display: block; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); font-size: .68rem; }
+    .answer-card strong { display: block; font-size: .93rem; }
+    .bump { margin-top: 1.8rem; padding: 1.3rem; border-radius: 12px; background: #0b1f2a; color: #f7f5ef; }
+    .bump .eyebrow { color: #8ee0d0; }
+    .bump h3 { color: #fff; }
+    .bump p { color: #dbe8e6; }
+    .bump label { display: block; font-weight: 700; margin-bottom: .4rem; color: #fff; }
+    .bump input[type="email"] { width: 100%; max-width: 420px; padding: .8rem .9rem; border-radius: 8px; border: 1px solid #4d6870; background: #fff; color: var(--ink); font: inherit; }
+    .bump .btn { margin-top: .8rem; }
+    .bump .form-status { color: #dbe8e6; }
+    .bump .form-status.ok { color: #8ee0d0; }
+    .bump .form-status.err { color: #ffb4a2; }
+    .bump .audit-ghost { background: transparent; color: #fff; border-color: #6f8a90; }
+    @media (max-width: 520px) {
+      .score-badge { width: 76px; height: 76px; font-size: 1.35rem; }
+      .audit-actions .btn { flex: 1 1 130px; text-align: center; }
     }
   </style>
 </head>
@@ -46,60 +71,64 @@
   <main id="main">
     <section class="section legal">
       <div class="wrap narrow">
-        <p class="eyebrow">Free · From SystemsGabochie</p>
-        <h1>The 5-Minute Systems Audit</h1>
-        <p class="lead">One page. One recurring problem. One small upgrade you can test today. This is the same lens used in <em>Systems Consciousness 101</em>, compressed into five minutes.</p>
-        <p class="no-print"><button class="btn btn-primary" type="button" onclick="window.print()">Print this worksheet</button></p>
+        <p class="eyebrow">Free · Interactive · No signup required</p>
+        <h1>Find the hidden system costing you time, money or peace.</h1>
+        <p class="lead">Six quick questions. A plain-English audit report you can download instantly. No printing, no PDF hunt, no credit card.</p>
 
-        <div class="worksheet">
-          <h2>Step 1 — Pick one friction (1 minute)</h2>
-          <p>Choose one thing that repeatedly irritates you, costs you money, or wastes your time. Be specific. “Mornings are chaotic” is too vague; “I am late to work three days a week” is usable.</p>
-          <p>My recurring friction: <span class="write-line"></span></p>
-          <p>It happens about <span class="write-line"></span> times per week.</p>
-
-          <h2>Step 2 — Map the hidden loop (2 minutes)</h2>
-          <p>Fill the row with what actually happens, not what should happen.</p>
-          <table class="audit-table">
-            <thead>
-              <tr><th>Question</th><th>Your answer</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>Trigger</strong> — what starts it?</td><td>&nbsp;</td></tr>
-              <tr><td><strong>Inputs</strong> — what does it consume? (time, money, attention, people)</td><td>&nbsp;</td></tr>
-              <tr><td><strong>Steps</strong> — list the 3–5 real steps</td><td>&nbsp;</td></tr>
-              <tr><td><strong>Output</strong> — what does it actually produce?</td><td>&nbsp;</td></tr>
-              <tr><td><strong>Leak</strong> — where do time, money, or goodwill escape?</td><td>&nbsp;</td></tr>
-              <tr><td><strong>Owner</strong> — whose job is it today, really?</td><td>&nbsp;</td></tr>
-            </tbody>
-          </table>
-
-          <h2>Step 3 — Choose your move (1 minute)</h2>
-          <p>Tick one. Be honest — most problems need honing, not reinvention.</p>
-          <div class="choice">
-            <div><strong>Hone</strong>Keep the system. Fix the single biggest leak.</div>
-            <div><strong>Redesign</strong>The loop is sound but the steps are wrong. Rewrite them.</div>
-            <div><strong>Exit</strong>The system no longer serves you. Remove it deliberately.</div>
+        <div id="audit-app" class="audit-shell">
+          <div id="audit-quiz">
+            <div class="audit-top">
+              <strong>Systems audit</strong>
+              <span id="audit-counter">Question 1 of 6</span>
+            </div>
+            <div class="progress-track" aria-hidden="true"><span id="audit-progress"></span></div>
+            <div class="audit-question">
+              <h2 id="audit-step-title"></h2>
+              <p id="audit-step-hint"></p>
+            </div>
+            <div id="audit-options" class="audit-options" role="radiogroup" aria-labelledby="audit-step-title"></div>
+            <div class="audit-actions">
+              <button id="audit-back" type="button" class="btn audit-ghost" disabled>Back</button>
+              <button id="audit-next" type="button" class="btn btn-primary" disabled>Next</button>
+            </div>
           </div>
-          <p>My move: <span class="write-line"></span></p>
 
-          <h2>Step 4 — Write the upgrade (1 minute)</h2>
-          <p>One sentence. Small enough to do tomorrow without new tools or permission.</p>
-          <p>Tomorrow I will: <span class="write-line"></span></p>
-          <p>By Friday I will know it worked because: <span class="write-line"></span></p>
+          <div id="audit-result" hidden>
+            <p class="eyebrow">Your instant snapshot</p>
+            <h2>This is the loop you are fighting.</h2>
+            <div class="score-row">
+              <div class="score-badge" id="score-badge">0</div>
+              <div class="score-copy">
+                <strong id="score-label"></strong>
+                <small id="score-note"></small>
+                <div class="score-track" aria-hidden="true"><span id="score-fill"></span></div>
+              </div>
+            </div>
+            <div id="audit-summary" class="answer-grid"></div>
+            <h3>Your one move for the next 7 days</h3>
+            <p id="audit-action"></p>
+            <ol id="audit-plan"></ol>
+            <p class="fineprint">This is a self-report snapshot, not a professional diagnosis. It shows where to look first, not a verdict about you or your organisation.</p>
+            <p><button id="download-basic" type="button" class="btn btn-primary">Download my audit report</button></p>
 
-          <h2>Step 5 — Run the 7-day test</h2>
-          <ol>
-            <li>Try the upgrade for seven days. Do not add a second upgrade.</li>
-            <li>Each evening, score the friction from 1 (painful) to 10 (smooth).</li>
-            <li>On day 7, decide: keep it, adjust it, or exit it.</li>
-          </ol>
-          <p>Day 1 score: <span class="write-line"></span> &nbsp; Day 7 score: <span class="write-line"></span></p>
-        </div>
+            <div class="bump">
+              <p class="eyebrow">Optional · For people who want the whole map</p>
+              <h3>Unlock the full audit + solutions playbook</h3>
+              <p>The free report gives you the snapshot. The expanded playbook adds your full answer map, three solution paths, a day-by-day 7-day plan, and the exact part of <em>Systems Consciousness 101</em> to read next. It unlocks here immediately; we will also send a short follow-up sequence.</p>
+              <form id="full-audit-form" novalidate>
+                <label for="full-audit-email">Email address</label>
+                <input id="full-audit-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+                <input type="hidden" name="website" value="">
+                <button id="full-audit-btn" class="btn btn-primary" type="submit">Unlock full playbook</button>
+                <p id="full-audit-status" class="form-status" role="status" aria-live="polite"></p>
+              </form>
+              <p id="full-download-wrap" hidden><button id="download-full" type="button" class="btn btn-primary">Download the full playbook</button></p>
+              <p class="fineprint">No spam. An instant download plus a short practical sequence. Unsubscribe anytime.</p>
+            </div>
 
-        <div class="no-print">
-          <h2>Want the full method?</h2>
-          <p><em>Systems Consciousness 101</em> applies this same Recognize → Audit → Document → Upgrade loop to your personal life, family, business, community, and nation. The digital ebook plus printable Field Kit arrives January 15, 2027. Early-bird price is $47 until December 7, 2026.</p>
-          <p><a class="btn btn-primary selar-cta" data-placement="free-audit" href="https://selar.com/525zm7235j">Get early-bird access — $47</a></p>
+            <p class="mid-cta-wrap">Want the complete field guide? <a class="btn btn-primary selar-cta" data-placement="free-audit-result" href="https://selar.com/525zm7235j">Get the book — <span class="js-price" data-usd="47">$47</span> early bird</a></p>
+            <p><button id="audit-restart" type="button" class="btn audit-ghost">Start again</button></p>
+          </div>
         </div>
       </div>
     </section>
@@ -116,6 +145,424 @@
     </div>
   </footer>
 
-  <script src="/app.js?v=4"></script>
+  <script src="/app.js?v=5"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var QUESTIONS = [
+      {
+        key: "dimension",
+        title: "Where does this keep happening?",
+        hint: "Pick the area costing you the most right now.",
+        options: [
+          { label: "My daily routine", detail: "Mornings, focus, money, energy", value: "Personal", risk: 1 },
+          { label: "My family or home", detail: "Chores, communication, shared expectations", value: "Family", risk: 2 },
+          { label: "My work or business", detail: "Customers, money, hand-offs, delivery", value: "Business", risk: 3 },
+          { label: "A group or community", detail: "Association, school, faith or civic group", value: "Community", risk: 2 }
+        ]
+      },
+      {
+        key: "symptom",
+        title: "What does it actually cost you?",
+        hint: "Choose the cost you feel most often, not the one that sounds best.",
+        options: [
+          { label: "Time", detail: "I keep running late or redoing work", value: "Time", risk: 2 },
+          { label: "Money", detail: "I pay for the same problem again", value: "Money", risk: 3 },
+          { label: "Energy and goodwill", detail: "Arguments, stress, or quiet resentment", value: "Energy / trust", risk: 3 },
+          { label: "All of the above", detail: "It follows me everywhere", value: "Compounding", risk: 4 }
+        ]
+      },
+      {
+        key: "predictability",
+        title: "How predictable is the outcome?",
+        hint: "A system is healthy when the result is boringly repeatable.",
+        options: [
+          { label: "Mostly predictable", detail: "It works unless something unusual happens", value: "Mostly predictable", risk: 1 },
+          { label: "Mixed", detail: "Some weeks fine, some weeks not", value: "Mixed", risk: 2 },
+          { label: "Depends on who is involved", detail: "It changes with mood or availability", value: "Person-dependent", risk: 3 },
+          { label: "Chaotic every time", detail: "I never know what will happen", value: "Chaotic", risk: 4 }
+        ]
+      },
+      {
+        key: "bottleneck",
+        title: "What is the real bottleneck?",
+        hint: "This is the part most people skip — be honest.",
+        options: [
+          { label: "No clear owner", detail: "Everyone assumes someone else has it", value: "No clear owner", risk: 4, fix: "Name one owner and one backup. A system without an owner defaults to whoever cares most." },
+          { label: "It lives in someone's head", detail: "The steps are never written down", value: "Unwritten steps", risk: 3, fix: "Write the real steps as a five-line checklist where the work happens." },
+          { label: "Too many hand-offs", detail: "Work bounces between people or tools", value: "Too many hand-offs", risk: 3, fix: "Remove one hand-off. Decide once, at the point of work." },
+          { label: "No decision rule", detail: "The same question keeps getting re-asked", value: "Missing decision rule", risk: 4, fix: "Add one if/then rule: when X happens, the owner does Y." }
+        ]
+      },
+      {
+        key: "leak",
+        title: "Where is the leak hiding?",
+        hint: "Follow the thing you keep replacing: time, cash, focus or trust.",
+        options: [
+          { label: "Time", detail: "Waiting, searching, repeating", value: "Time", risk: 2 },
+          { label: "Money", detail: "Fees, fines, duplicate purchases", value: "Money", risk: 3 },
+          { label: "Attention", detail: "Constant switching and reminders", value: "Attention", risk: 3 },
+          { label: "Trust", detail: "Promises made and quietly missed", value: "Trust", risk: 4 }
+        ]
+      },
+      {
+        key: "move",
+        title: "Which move feels most honest?",
+        hint: "There is no wrong answer. 'Show me' is allowed.",
+        options: [
+          { label: "Hone it", detail: "Keep the system; fix one leak", value: "Hone", risk: 1 },
+          { label: "Redesign it", detail: "The steps are wrong; rewrite them", value: "Redesign", risk: 2 },
+          { label: "Exit it", detail: "It no longer serves the goal", value: "Exit", risk: 3 },
+          { label: "Show me", detail: "I need a clearer recommendation", value: "Recommend", risk: 2 }
+        ]
+      }
+    ];
+
+    var answers = new Array(QUESTIONS.length).fill(null);
+    var step = 0;
+    var lastResult = null;
+
+    var quiz = document.getElementById("audit-quiz");
+    var result = document.getElementById("audit-result");
+    var counter = document.getElementById("audit-counter");
+    var progress = document.getElementById("audit-progress");
+    var title = document.getElementById("audit-step-title");
+    var hint = document.getElementById("audit-step-hint");
+    var options = document.getElementById("audit-options");
+    var backBtn = document.getElementById("audit-back");
+    var nextBtn = document.getElementById("audit-next");
+
+    function makeNode(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderOptions() {
+      options.innerHTML = "";
+      QUESTIONS[step].options.forEach(function (option, index) {
+        var button = makeNode("button", "audit-option");
+        button.type = "button";
+        button.setAttribute("role", "radio");
+        button.setAttribute("aria-checked", answers[step] === index ? "true" : "false");
+        button.appendChild(makeNode("span", "dot"));
+        var text = makeNode("span");
+        text.appendChild(makeNode("span", "opt-label", option.label));
+        text.appendChild(makeNode("span", "opt-detail", option.detail));
+        button.appendChild(text);
+        button.addEventListener("click", function () {
+          answers[step] = index;
+          renderOptions();
+          nextBtn.disabled = false;
+        });
+        options.appendChild(button);
+      });
+    }
+
+    function renderStep() {
+      quiz.hidden = false;
+      result.hidden = true;
+      counter.textContent = "Question " + (step + 1) + " of " + QUESTIONS.length;
+      progress.style.width = (((step + 1) / QUESTIONS.length) * 100) + "%";
+      title.textContent = QUESTIONS[step].title;
+      hint.textContent = QUESTIONS[step].hint;
+      backBtn.disabled = step === 0;
+      nextBtn.textContent = step === QUESTIONS.length - 1 ? "See my report" : "Next";
+      nextBtn.disabled = answers[step] === null;
+      renderOptions();
+    }
+
+    function getUtm() {
+      try {
+        var saved = JSON.parse(sessionStorage.getItem("sc101-utm") || "null");
+        if (saved) return saved;
+      } catch (_) {}
+      var params = new URLSearchParams(window.location.search);
+      var utm = {
+        utm_source: params.get("utm_source") || "selar",
+        utm_medium: params.get("utm_medium") || "presale",
+        utm_campaign: params.get("utm_campaign") || "systems-consciousness-101"
+      };
+      ["utm_content", "utm_term"].forEach(function (key) {
+        var value = params.get(key);
+        if (value) utm[key] = value;
+      });
+      return utm;
+    }
+
+    function buildResult() {
+      var total = 0;
+      ["symptom", "predictability", "bottleneck", "leak"].forEach(function (key) {
+        var index = QUESTIONS.findIndex(function (q) { return q.key === key; });
+        total += QUESTIONS[index].options[answers[index]].risk;
+      });
+      var score = Math.round(((total - 4) / 12) * 100);
+      score = Math.max(0, Math.min(100, score));
+
+      var chosen = QUESTIONS.map(function (question, index) {
+        return { question: question.title, answer: question.options[answers[index]].value };
+      });
+      var dimension = chosen[0].answer;
+      var cost = chosen[1].answer;
+      var predictability = chosen[2].answer;
+      var bottleneck = chosen[3].answer;
+      var leak = chosen[4].answer;
+      var move = chosen[5].answer;
+      var fix = QUESTIONS[3].options[answers[3]].fix;
+
+      if (move === "Recommend") move = score >= 65 ? "Redesign" : "Hone";
+
+      var label = score < 34 ? "Low friction" : score < 67 ? "Moderate friction" : "High friction";
+      var note = score < 34
+        ? "The loop is mostly working. Protect it and fix one small leak."
+        : score < 67
+          ? "Something is leaking, but the bones are still useful. Fix one thing before rebuilding."
+          : "This loop is fighting you. Stop adding tools and change the design.";
+
+      var action;
+      if (move === "Redesign") {
+        action = "Rewrite this " + dimension.toLowerCase() + " loop in five lines: trigger → owner → steps → check → output. Remove one hand-off before adding anything new.";
+      } else if (move === "Exit") {
+        action = "Remove this " + dimension.toLowerCase() + " system deliberately for seven days. Write down what replaces it and who owns the replacement.";
+      } else {
+        action = "Fix one leak only: " + fix + " Keep everything else unchanged for seven days.";
+      }
+
+      var plan = [
+        "Day 1 — Write the current loop in five lines. Trigger, owner, steps, check, output. Nothing polished.",
+        "Days 2–6 — Run the upgrade. Each evening, score the friction from 1 (painful) to 10 (smooth). Do not add a second upgrade.",
+        "Day 7 — Decide with evidence: keep it, adjust it, or exit it. Note the score you started with and the score you ended with."
+      ];
+
+      return {
+        score: score, label: label, note: note, chosen: chosen, dimension: dimension,
+        cost: cost, predictability: predictability, bottleneck: bottleneck, leak: leak,
+        move: move, fix: fix, action: action, plan: plan
+      };
+    }
+
+    function renderResult(data) {
+      lastResult = data;
+      quiz.hidden = true;
+      result.hidden = false;
+      document.getElementById("score-badge").textContent = String(data.score);
+      document.getElementById("score-label").textContent = data.label + " · " + data.move;
+      document.getElementById("score-note").textContent = data.note;
+      document.getElementById("score-fill").style.width = data.score + "%";
+      document.getElementById("audit-action").textContent = data.action;
+
+      var summary = document.getElementById("audit-summary");
+      summary.innerHTML = "";
+      [
+        ["Area", data.dimension],
+        ["Real cost", data.cost],
+        ["Bottleneck", data.bottleneck],
+        ["Leak", data.leak]
+      ].forEach(function (pair) {
+        var card = makeNode("div", "answer-card");
+        card.appendChild(makeNode("small", "", pair[0]));
+        card.appendChild(makeNode("strong", "", pair[1]));
+        summary.appendChild(card);
+      });
+
+      var plan = document.getElementById("audit-plan");
+      plan.innerHTML = "";
+      data.plan.forEach(function (item) { plan.appendChild(makeNode("li", "", item)); });
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function reportUrl() {
+      var encoded = btoa(answers.join("."));
+      return window.location.origin + "/free-audit?report=" + encodeURIComponent(encoded);
+    }
+
+    function basicReport(data) {
+      return [
+        "SYSTEMSGABOCHIE — YOUR 2-MINUTE SYSTEMS AUDIT",
+        "Generated: " + new Date().toISOString(),
+        "",
+        "Friction score: " + data.score + "/100 (" + data.label + ")",
+        "Area: " + data.dimension,
+        "Real cost: " + data.cost,
+        "Predictability: " + data.predictability,
+        "Bottleneck: " + data.bottleneck,
+        "Leak: " + data.leak,
+        "Recommended move: " + data.move,
+        "",
+        "YOUR ANSWERS",
+        data.chosen.map(function (item, index) { return (index + 1) + ". " + item.question + " — " + item.answer; }).join("\n"),
+        "",
+        "YOUR ONE MOVE",
+        data.action,
+        "",
+        "7-DAY TEST",
+        data.plan.join("\n"),
+        "",
+        "This is a self-report snapshot, not a professional diagnosis.",
+        "Full playbook: " + reportUrl(),
+        "Book: https://sys.gabochie.com/",
+        "© 2026 SystemsGabochie · Gideon Abochie, Systems Designer · Architect · Consultant"
+      ].join("\n");
+    }
+
+    function fullPlaybook(data) {
+      return [
+        "SYSTEMSGABOCHIE — FULL AUDIT + SOLUTIONS PLAYBOOK",
+        "Generated: " + new Date().toISOString(),
+        "Your report: " + reportUrl(),
+        "",
+        "1. YOUR SYSTEM SNAPSHOT",
+        "Friction score: " + data.score + "/100 (" + data.label + ")",
+        "Area: " + data.dimension,
+        "It costs you: " + data.cost,
+        "Outcome predictability: " + data.predictability,
+        "Main bottleneck: " + data.bottleneck,
+        "Primary leak: " + data.leak,
+        "Recommended move: " + data.move,
+        "",
+        "2. FULL ANSWER MAP",
+        data.chosen.map(function (item, index) { return (index + 1) + ". " + item.question + " — " + item.answer; }).join("\n"),
+        "",
+        "3. WHY THIS PATTERN MATTERS",
+        "Most people try to solve a design problem with more effort. In your case the leak is " + data.leak.toLowerCase() + " and the bottleneck is " + data.bottleneck.toLowerCase() + ". Working harder inside that loop will mostly produce fatigue. The first job is to make the loop visible, then change one part of it.",
+        "",
+        "4. THREE SOLUTION PATHS",
+        "HONE — Keep the system. " + data.fix + " Use this when the outcome is " + data.predictability.toLowerCase() + " and the bones are still useful.",
+        "REDESIGN — Rewrite the loop in five lines: trigger → owner → steps → check → output. Remove one hand-off before adding anything. Use this when the same leak keeps returning after a small fix.",
+        "EXIT — Remove the system deliberately for seven days and name the replacement owner. Use this when the system no longer serves the goal and everyone knows it.",
+        "",
+        "5. YOUR 7-DAY IMPLEMENTATION PLAN",
+        data.plan.join("\n"),
+        "",
+        "6. WHAT TO READ NEXT",
+        "Systems Consciousness 101 gives the full Recognize → Audit → Document → Upgrade method across personal life, family, business, community and nation.",
+        "Early-bird $47 until Dec 7 2026: https://selar.com/525zm7235j",
+        "",
+        "7. WHEN TO GET HUMAN HELP",
+        "If this touches several people, money you cannot afford to lose, or a recurring conflict, reply to sys@gabochie.com with the word AUDIT and describe the loop in five lines.",
+        "",
+        "This playbook is generated from your own answers. It is a practical starting point, not a professional diagnosis.",
+        "© 2026 SystemsGabochie · Gideon Abochie, Systems Designer · Architect · Consultant"
+      ].join("\n");
+    }
+
+    function download(name, text) {
+      var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    nextBtn.addEventListener("click", function () {
+      if (step < QUESTIONS.length - 1) {
+        step += 1;
+        renderStep();
+      } else {
+        renderResult(buildResult());
+      }
+    });
+
+    backBtn.addEventListener("click", function () {
+      if (step > 0) {
+        step -= 1;
+        renderStep();
+      }
+    });
+
+    document.getElementById("download-basic").addEventListener("click", function () {
+      if (lastResult) download("systems-gabochie-audit.txt", basicReport(lastResult));
+    });
+
+    document.getElementById("download-full").addEventListener("click", function () {
+      if (lastResult) download("systems-gabochie-full-playbook.txt", fullPlaybook(lastResult));
+    });
+
+    document.getElementById("audit-restart").addEventListener("click", function () {
+      answers = new Array(QUESTIONS.length).fill(null);
+      step = 0;
+      lastResult = null;
+      document.getElementById("full-download-wrap").hidden = true;
+      var form = document.getElementById("full-audit-form");
+      if (form) form.reset();
+      var status = document.getElementById("full-audit-status");
+      if (status) { status.textContent = ""; status.className = "form-status"; }
+      renderStep();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    var fullForm = document.getElementById("full-audit-form");
+    fullForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var status = document.getElementById("full-audit-status");
+      var button = document.getElementById("full-audit-btn");
+      var email = fullForm.elements.email.value.trim();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.textContent = "Please enter a valid email address.";
+        status.className = "form-status err";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Unlocking your playbook…";
+      status.className = "form-status";
+
+      try {
+        var response = await fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: email,
+            source: "interactive-audit-full",
+            website: fullForm.elements.website.value,
+            score: lastResult ? lastResult.score : 0,
+            profile: lastResult ? lastResult.dimension : "",
+            leak: lastResult ? lastResult.leak : "",
+            bottleneck: lastResult ? lastResult.bottleneck : "",
+            move: lastResult ? lastResult.move : "",
+            reportUrl: reportUrl(),
+            answers: lastResult ? lastResult.chosen : [],
+            utm: getUtm()
+          })
+        });
+        var body = await response.json().catch(function () { return {}; });
+        if (!response.ok) throw new Error(body.error || "Could not unlock the playbook. Please try again.");
+        document.getElementById("full-download-wrap").hidden = false;
+        status.textContent = "Done. Your full playbook is unlocked below — and a short follow-up series is on its way.";
+        status.className = "form-status ok";
+      } catch (error) {
+        status.textContent = error && error.message ? error.message : "Something went wrong. Please try again.";
+        status.className = "form-status err";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    var restored = null;
+    var reportParam = new URLSearchParams(window.location.search).get("report");
+    if (reportParam) {
+      try {
+        var decoded = atob(decodeURIComponent(reportParam)).split(".").map(Number);
+        if (decoded.length === QUESTIONS.length && decoded.every(function (index) {
+          return Number.isInteger(index) && index >= 0 && index < 4;
+        })) restored = decoded;
+      } catch (_) {}
+    }
+
+    if (restored) {
+      answers = restored;
+      renderResult(buildResult());
+    } else {
+      renderStep();
+    }
+  })();
+  </script>
 </body>
 </html>

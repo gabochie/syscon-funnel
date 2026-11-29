@@ -1,12 +1,12 @@
 /* SystemsGabochie service worker — static-first, network-first navigation. */
 
-const CACHE = "sysgabochie-v5";
+const CACHE = "sysgabochie-v6";
 
 const PRECACHE = [
   "/",
   "/index.html",
   "/styles.css?v=4",
-  "/app.js?v=4",
+  "/app.js?v=5",
   "/assets/cover.webp",
   "/assets/icon-192.png",
   "/assets/icon-512.png",

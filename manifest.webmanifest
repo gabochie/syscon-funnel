@@ -12,7 +12,7 @@
   "categories": ["education", "books", "productivity"],
   "shortcuts": [
     { "name": "The book", "short_name": "Book", "url": "/", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Free 5-Minute Audit", "short_name": "Free Audit", "url": "/free-audit", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Free 2-Minute Systems Audit", "short_name": "Free Audit", "url": "/free-audit", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
     { "name": "Get early-bird access", "short_name": "Buy $47", "url": "https://selar.com/525zm7235j" }
   ],
   "icons": [

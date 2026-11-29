@@ -261,7 +261,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             email: email,
-            source: "5-minute-systems-audit",
+            source: "interactive-audit-basic",
             currency: currency,
             utm: getUtm()
           })
@@ -270,7 +270,7 @@
         if (!response.ok) {
           throw new Error(body.error || "Could not sign you up. Please try again.");
         }
-        setStatus(status, "Done. Check your inbox — your 5-Minute Systems Audit is on its way.", "ok");
+        setStatus(status, "Done. Check your inbox — your 2-Minute Systems Audit link is on its way.", "ok");
         form.reset();
       } catch (error) {
         setStatus(status, error && error.message ? error.message : "Something went wrong. Please try again.", "err");

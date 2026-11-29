@@ -15,14 +15,14 @@ Zero-build static site on Cloudflare Pages, with two Pages Functions for email c
 | `index.html` | Sales page, lead magnet form, trust/guarantee section, currency toggle, read-aloud, sticky CTA |
 | `thank-you.html` | Post-payment confirmation + buyer email fallback |
 | `refund.html` | 14-days-from-delivery refund policy |
-| `free-audit.html` | **Lead magnet** — printable 5-Minute Systems Audit |
+| `free-audit.html` | **Lead magnet** — 6-question interactive audit, instant report, full playbook unlock |
 | `styles.css` | SystemsGabochie design, PWA/mobile styles |
 | `app.js` | UTMs, USD/GHS toggle, countdown, read aloud, both forms, service worker |
 | `manifest.webmanifest`, `sw.js`, `assets/icon-*.png` | Installable PWA |
 | `functions/api/selar-webhook.ts` | Verified Selar webhook → Brevo buyer contact + `presale_purchase` |
-| `functions/api/lead.ts` | Lead magnet signup → Brevo lead contact + `lead_magnet_request` |
+| `functions/api/lead.ts` | Lead/playbook capture → Brevo contact + `lead_magnet_request` / `full_audit_request` |
 | `LEAD_MAGNET.md` | Magnet strategy, promise, fields, setup |
-| `BREVO_EMAIL_SEQUENCE.md` | Two complete email automations (lead + buyer) |
+| `BREVO_EMAIL_SEQUENCE.md` | Three complete email automations (audit nurture, full-audit follow-up, buyer) |
 | `PRELAUNCH_TASKS.md` | **Manual prelaunch checklist** — start here |
 | `wrangler.jsonc` | Pages config and non-secret vars |
 | `.dev.vars.example` | Secret names only |
@@ -57,17 +57,19 @@ Local dev: copy `.dev.vars.example` to `.dev.vars`, fill values, never commit it
 
 Sender `SystemsGabochie · Gideon Abochie` / `hello@gabochie.com`. Reply-to `sys@gabochie.com` — **this inbox must exist and be tested before go-live**.
 
-No automation exists inside Brevo yet. Build the two automations from `BREVO_EMAIL_SEQUENCE.md`:
+No automation exists inside Brevo yet. Build the three automations from `BREVO_EMAIL_SEQUENCE.md`:
 
 | Automation | Trigger | Emails |
 |---|---|---|
-| SC101 — Free Audit Nurture | `lead_magnet_request` | 5 |
+| SC101 — Interactive Audit Nurture | `lead_magnet_request` | 5 |
+| SC101 — Full Audit Follow-up | `full_audit_request` | 4 |
 | SC101 — Presale Buyer | `presale_purchase` | 6 |
 
 Attributes written by the site:
 
 - Buyer: `FIRSTNAME`, `PURCHASE_DATE`, `PRICE_PAID`, `DELIVERY_DATE`, `SOURCE`
 - Lead: `LEAD_MAGNET`, `LEAD_DATE`, `UTM_SOURCE`, `UTM_MEDIUM`, `UTM_CAMPAIGN`, `UTM_CONTENT`, `UTM_TERM`
+- Full playbook: `AUDIT_SCORE`, `AUDIT_DIMENSION`, `AUDIT_LEAK`, `AUDIT_BOTTLENECK`, `AUDIT_MOVE`, `AUDIT_REPORT_URL`, `AUDIT_ANSWERS`
 
 ---
 

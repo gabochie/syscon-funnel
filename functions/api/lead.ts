@@ -10,7 +10,28 @@ interface LeadContext {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-const MAX_BODY_BYTES = 16 * 1024;
+interface AuditAnswer {
+  question: string;
+  answer: string;
+}
+
+interface LeadMeta {
+  source: string;
+  score: number | "";
+  profile: string;
+  leak: string;
+  bottleneck: string;
+  move: string;
+  reportUrl: string;
+  answers: AuditAnswer[];
+}
+
+const MAX_BODY_BYTES = 24 * 1024;
+const ALLOWED_SOURCES = new Set([
+  "interactive-audit-basic",
+  "interactive-audit-full",
+  "5-minute-systems-audit",
+]);
 
 function json(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -21,6 +42,10 @@ function json(body: Record<string, unknown>, status = 200): Response {
 
 function asString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
+}
+
+function clip(value: unknown, max: number): string {
+  return asString(value).slice(0, max);
 }
 
 function isValidEmail(email: string): boolean {
@@ -40,6 +65,36 @@ function originAllowed(request: Request, env: LeadEnv): boolean {
   ]).has(origin);
 }
 
+function cleanAnswers(value: unknown): AuditAnswer[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 8).map((item) => {
+    const record = item && typeof item === "object" ? item as Record<string, unknown> : {};
+    return {
+      question: clip(record.question, 140),
+      answer: clip(record.answer, 140),
+    };
+  }).filter((item) => item.question || item.answer);
+}
+
+function auditScore(value: unknown): number | "" {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "";
+  return Math.max(0, Math.min(100, Math.round(number)));
+}
+
+function auditReportUrl(value: unknown, env: LeadEnv): string {
+  const candidate = clip(value, 500);
+  if (!candidate) return "";
+  try {
+    const url = new URL(candidate);
+    const expected = new URL(env.PUBLIC_SITE_ORIGIN || "https://sys.gabochie.com");
+    if (url.origin === expected.origin && url.pathname === "/free-audit") return candidate;
+  } catch (_) {
+    /* invalid URL — ignore */
+  }
+  return "";
+}
+
 async function brevoFetch(env: LeadEnv, path: string, init: RequestInit): Promise<Response> {
   const apiKey = env.BREVO_API_KEY;
   if (!apiKey) throw new Error("BREVO_API_KEY is not configured");
@@ -56,17 +111,32 @@ async function brevoFetch(env: LeadEnv, path: string, init: RequestInit): Promis
   });
 }
 
-async function upsertLead(env: LeadEnv, email: string, utm: Record<string, string>): Promise<void> {
+async function upsertLead(env: LeadEnv, email: string, utm: Record<string, string>, meta: LeadMeta): Promise<void> {
+  const isFull = meta.source === "interactive-audit-full";
+  const attributes: Record<string, string> = {
+    LEAD_MAGNET: isFull ? "Full Systems Audit + Solutions Playbook" : "2-Minute Systems Audit",
+    UTM_SOURCE: utm.utm_source || "",
+    UTM_MEDIUM: utm.utm_medium || "",
+    UTM_CAMPAIGN: utm.utm_campaign || "",
+    UTM_CONTENT: utm.utm_content || "",
+    UTM_TERM: utm.utm_term || "",
+    LEAD_DATE: new Date().toISOString(),
+  };
+
+  if (isFull) {
+    attributes.AUDIT_SCORE = meta.score === "" ? "" : String(meta.score);
+    attributes.AUDIT_DIMENSION = meta.profile;
+    attributes.AUDIT_LEAK = meta.leak;
+    attributes.AUDIT_BOTTLENECK = meta.bottleneck;
+    attributes.AUDIT_MOVE = meta.move;
+    attributes.AUDIT_REPORT_URL = meta.reportUrl;
+    attributes.AUDIT_ANSWERS = JSON.stringify(meta.answers).slice(0, 1000);
+  }
+
   const body: Record<string, unknown> = {
     email,
     updateEnabled: true,
-    attributes: {
-      LEAD_MAGNET: "5-Minute Systems Audit",
-      UTM_SOURCE: utm.utm_source || "",
-      UTM_MEDIUM: utm.utm_medium || "",
-      UTM_CAMPAIGN: utm.utm_campaign || "",
-      LEAD_DATE: new Date().toISOString(),
-    },
+    attributes,
   };
 
   if (env.BREVO_LEAD_LIST_ID) {
@@ -85,16 +155,18 @@ async function upsertLead(env: LeadEnv, email: string, utm: Record<string, strin
   }
 }
 
-async function postLeadEvent(env: LeadEnv, email: string): Promise<void> {
+async function postEvent(
+  env: LeadEnv,
+  email: string,
+  eventName: string,
+  properties: Record<string, string | number>,
+): Promise<void> {
   const response = await brevoFetch(env, "/events", {
     method: "POST",
     body: JSON.stringify({
-      event_name: "lead_magnet_request",
+      event_name: eventName,
       identifiers: { ext_id: email, email_id: email },
-      event_properties: {
-        asset: "5-Minute Systems Audit",
-        page: "https://sys.gabochie.com/",
-      },
+      event_properties: properties,
       event_date: new Date().toISOString(),
     }),
   });
@@ -139,7 +211,8 @@ export async function onRequestPost(context: LeadContext): Promise<Response> {
     const email = asString(payload.email).toLowerCase();
     if (!isValidEmail(email)) return json({ error: "email_required" }, 400);
 
-    if (asString(payload.source) !== "5-minute-systems-audit") {
+    const source = asString(payload.source);
+    if (!ALLOWED_SOURCES.has(source)) {
       return json({ error: "unexpected_source" }, 400);
     }
 
@@ -155,13 +228,46 @@ export async function onRequestPost(context: LeadContext): Promise<Response> {
       return json({ error: "email_service_unavailable" }, 503);
     }
 
-    await upsertLead(env, email, utm);
+    const isFull = source === "interactive-audit-full";
+    const meta: LeadMeta = {
+      source,
+      score: isFull ? auditScore(payload.score) : "",
+      profile: clip(payload.profile, 120),
+      leak: clip(payload.leak, 120),
+      bottleneck: clip(payload.bottleneck, 120),
+      move: clip(payload.move, 120),
+      reportUrl: auditReportUrl(payload.reportUrl, env),
+      answers: cleanAnswers(payload.answers),
+    };
+
+    await upsertLead(env, email, utm, meta);
 
     context.waitUntil(
-      postLeadEvent(env, email).catch(() => {
+      postEvent(env, email, "lead_magnet_request", {
+        asset: isFull ? "Full Systems Audit + Solutions Playbook" : "2-Minute Systems Audit",
+        page: "https://sys.gabochie.com/free-audit",
+        source,
+      }).catch(() => {
         /* contact is the source of truth; event failure is non-fatal */
       }),
     );
+
+    if (isFull) {
+      context.waitUntil(
+        postEvent(env, email, "full_audit_request", {
+          asset: "Full Systems Audit + Solutions Playbook",
+          page: "https://sys.gabochie.com/free-audit",
+          score: meta.score === "" ? "" : meta.score,
+          dimension: meta.profile,
+          leak: meta.leak,
+          bottleneck: meta.bottleneck,
+          move: meta.move,
+          report_url: meta.reportUrl,
+        }).catch(() => {
+          /* contact is the source of truth; event failure is non-fatal */
+        }),
+      );
+    }
 
     return json({ ok: true, emailRecorded: true });
   } catch (error) {

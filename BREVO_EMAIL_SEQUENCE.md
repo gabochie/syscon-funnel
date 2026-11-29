@@ -8,7 +8,8 @@ Two audiences, two automations. Do not mix them.
 
 | Automation | Trigger | Goal |
 |---|---|---|
-| **SC101 — Free Audit Nurture** | `lead_magnet_request` event or list `BREVO_LEAD_LIST_ID` | Turn a free worksheet user into a $47 presale buyer |
+| **SC101 — Interactive Audit Nurture** | `lead_magnet_request` event or list `BREVO_LEAD_LIST_ID` | Turn a free audit user into a $47 presale buyer |
+| **SC101 — Full Audit Follow-up** | `full_audit_request` event | Sell to the committed: playbook use, book, then a human systems audit |
 | **SC101 — Presale Buyer** | `presale_purchase` event or list `BREVO_LIST_ID` | Deliver, keep trust high, and protect against refunds |
 
 Sender for both: **SystemsGabochie · Gideon Abochie** · `hello@gabochie.com`
@@ -16,28 +17,28 @@ Reply-to for both: `sys@gabochie.com`
 
 ---
 
-## Automation 1 — Free Audit Nurture (5 emails)
+## Automation 1 — Interactive Audit Nurture (5 emails)
 
 Add every contact to the lead list on `lead_magnet_request`. Emails go out at the intervals below.
 
 ### Email 1 — Immediate
 
-**Subject:** Your 5-Minute Systems Audit (start here)
-**Preheader:** One page, one recurring problem, one small upgrade.
+**Subject:** Your 2-Minute Systems Audit (start here)
+**Preheader:** Six questions. One instant report. No printing.
 
 > Hello {{ params.FIRSTNAME | default: "there" }},
 >
-> Here is your worksheet: **[Open the 5-Minute Systems Audit](https://sys.gabochie.com/free-audit)**
+> Here is your audit: **[Open the 2-Minute Systems Audit](https://sys.gabochie.com/free-audit)**
 >
-> Print it. Pick the one thing that annoys you every week — lateness, money stress, family friction, a bottleneck at work — and fill the six rows. It takes about five minutes.
+> Answer six quick questions. You get a plain-English report you can download straight away — no printing, no PDF to hunt for. Pick the thing that annoys you every week: lateness, money stress, family friction, a bottleneck at work.
 >
 > Most people find the same thing: the problem is not the person, it is the loop. Once you can see the loop, you can change it with one small move instead of a complete life overhaul.
 >
-> Over the next few days I will show you the four steps behind that worksheet.
+> If you want the full answer map and solutions playbook, unlock it on the report page. It opens there immediately.
 >
 > — Gideon Abochie, Systems Designer · Architect · Consultant
 >
-> P.S. Reply to this email if the worksheet surfaces something surprising. I read them.
+> P.S. Reply to this email if the audit surfaces something surprising. I read them.
 
 CTA: `https://sys.gabochie.com/free-audit`
 
@@ -95,7 +96,7 @@ CTA: `https://selar.com/525zm7235j`
 >
 > **[Lock in $47 before it ends →](https://selar.com/525zm7235j)**
 >
-> If it is not for you, no problem — the free worksheet is still yours.
+> If it is not for you, no problem — the free audit is still yours.
 >
 > — Gideon
 
@@ -112,7 +113,7 @@ CTA: `https://selar.com/525zm7235j`
 >
 > You can still get the digital ebook and Field Kit here: **[Get the book →](https://selar.com/525zm7235j)**
 >
-> Start with the Field Kit's System Audit Sheet on the one friction you mapped in your free worksheet.
+> Start with the Field Kit's System Audit Sheet on the one friction you mapped in your free audit.
 >
 > — Gideon
 
@@ -225,13 +226,88 @@ CTA: `https://sys.gabochie.com/refund`
 
 ---
 
+## Automation 3 — Full Audit Follow-up (4 emails)
+
+Trigger: `full_audit_request`. This person finished the interactive audit and asked for the playbook. They are warmer than the general list: sell carefully, with proof of work first.
+
+### Email 1 — Immediate
+
+**Subject:** Your full systems playbook is open
+**Preheader:** Your answers, three solution paths, one 7-day plan.
+
+> Hello {{ params.FIRSTNAME | default: "there" }},
+>
+> You asked for the full version, so here it is: **[Open your full audit + solutions playbook]({{ params.AUDIT_REPORT_URL | default: "https://sys.gabochie.com/free-audit" }})**
+>
+> It maps your six answers, shows the Hone / Redesign / Exit paths, and gives you a day-by-day 7-day plan. Download it while it is fresh.
+>
+> Your snapshot: {{ params.AUDIT_DIMENSION | default: "your area" }} · leak: {{ params.AUDIT_LEAK | default: "the leak you picked" }} · friction score: {{ params.AUDIT_SCORE | default: "?" }}/100.
+>
+> — Gideon Abochie, Systems Designer · Architect · Consultant
+
+CTA: `{{ params.AUDIT_REPORT_URL | default: "https://sys.gabochie.com/free-audit" }}`
+
+### Email 2 — +1 day
+
+**Subject:** Do not fix five things
+**Preheader:** One loop. One owner. One seven-day test.
+
+> Hello {{ params.FIRSTNAME | default: "there" }},
+>
+> Most people read a playbook and try to fix everything at once. Then they get tired and conclude the method does not work.
+>
+> Pick the one move you marked in your playbook. Write the loop in five lines: trigger, owner, steps, check, output. Run it for seven days and score the friction each evening from 1 to 10.
+>
+> Reply with just your Day 1 and Day 7 scores. I want to know which move actually changed things.
+>
+> — Gideon
+
+### Email 3 — +3 days
+
+**Subject:** When a book is enough — and when you need a systems audit
+**Preheader:** Two honest paths after the playbook.
+
+> Hello {{ params.FIRSTNAME | default: "there" }},
+>
+> If one loop is the problem, the book is enough. *Systems Consciousness 101* gives you the Recognize → Audit → Document → Upgrade method across personal life, family, business, community and nation. Early-bird is $47 until December 7, 2026; then $67.
+>
+> **[Get the book →](https://selar.com/525zm7235j)**
+>
+> If the loop touches several people, money you cannot afford to lose, or a recurring conflict, a book will not do the mapping for you. Reply with the word **AUDIT** and describe the loop in five lines. I will tell you honestly whether a short systems audit is the right next step.
+>
+> Both paths start with the same five lines, so you lose nothing by writing them today.
+>
+> — Gideon
+
+CTA: `https://selar.com/525zm7235j`
+
+### Email 4 — Dec 7, 2026 (or +7 days if later)
+
+**Subject:** Last day at $47 for the field guide
+**Preheader:** Your playbook stays free either way.
+
+> Hello {{ params.FIRSTNAME | default: "there" }},
+>
+> The early-bird window closes tonight at 23:59 UTC. After that, *Systems Consciousness 101* is $67.
+>
+> **[Lock in $47 before it ends →](https://selar.com/525zm7235j)**
+>
+> If you already bought, ignore this — your price is locked and delivery is January 15, 2027. If not, this is the same four-step method you just used in the free playbook, with the full Field Kit.
+>
+> — Gideon
+
+CTA: `https://selar.com/525zm7235j`
+
+---
+
 ## Setup checklist in Brevo
 
 1. Verify sender domain `gabochie.com` and sender `hello@gabochie.com` (already authenticated per brief).
-2. Set reply-to `sys@gabochie.com` on both automations.
+2. Set reply-to `sys@gabochie.com` on all three automations.
 3. Create list **SC101 — Free Audit Leads** → put ID in `BREVO_LEAD_LIST_ID`.
 4. Create list **SC101 — Presale Buyers** → put ID in `BREVO_LIST_ID`.
-5. Create a custom event named `lead_magnet_request` and one named `presale_purchase` (they are created automatically on first send, but pre-creating avoids a first-event race).
-6. Build the two automations above. Trigger on the event, not only on list join, so data lands before email 1 sends.
-7. Add `FIRSTNAME` as a contact attribute and map it in every email.
-8. Send a test to `sys@gabochie.com` and confirm the reply-to works before launch.
+5. Pre-create custom events: `lead_magnet_request`, `full_audit_request`, `presale_purchase`.
+6. Add contact attributes: `FIRSTNAME`, `AUDIT_SCORE`, `AUDIT_DIMENSION`, `AUDIT_LEAK`, `AUDIT_BOTTLENECK`, `AUDIT_MOVE`, `AUDIT_REPORT_URL`, `AUDIT_ANSWERS`.
+7. Build the three automations above. Trigger on events, not only on list join, so data lands before email 1 sends.
+8. Suppress buyers from **Full Audit Follow-up** once `presale_purchase` fires.
+9. Send a test to `sys@gabochie.com` and confirm the reply-to and `AUDIT_REPORT_URL` link work before launch.
