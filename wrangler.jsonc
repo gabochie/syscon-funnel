@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "syscon-funnel",
+  "pages_build_output_dir": ".",
   "compatibility_date": "2026-11-29",
   "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
